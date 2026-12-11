@@ -3,6 +3,14 @@
  const key='stack-lab-site-theme-v1',channel='stack-lab-site-theme-v1';
  const themes=[
   {
+    "id": "christmas",
+    "name": "크리스마스",
+    "description": "눈 덮인 마을 · 금빛 트리",
+    "hue": 161,
+    "accent": "#f4cb83",
+    "art": "/assets/themes/christmas.webp"
+  },
+  {
     "id": "ice-knight",
     "name": "빙결 기사",
     "description": "청록의 서리 · 짙은 남색",
@@ -211,7 +219,7 @@
   const dialog=document.createElement('dialog');
   dialog.id='lab-theme-dialog';
   dialog.setAttribute('aria-labelledby','lab-theme-title');
-  dialog.innerHTML='<div class="lab-theme-toolbar"><header><div><h2 id="lab-theme-title">초마신 테마</h2><p>초상화를 눌러 초마신의 색을 골라보세요.</p></div><button type="button" aria-label="테마 선택 닫기">닫기</button></header><label class="lab-theme-search"><span class="sr-only">초마신 이름 검색</span><input type="search" placeholder="초마신 이름 검색" aria-label="초마신 이름 검색"></label></div><fieldset><legend class="sr-only">초마신 테마 선택</legend></fieldset><p class="lab-theme-empty" role="status" hidden>이름에 맞는 초마신이 없어요.</p><p class="lab-theme-notice" role="status">선택한 테마는 이 브라우저에 기억해요.</p>';
+  dialog.innerHTML='<div class="lab-theme-toolbar"><header><div><h2 id="lab-theme-title">사이트 테마</h2><p>미리보기를 눌러 테마를 선택하세요.</p></div><button type="button" aria-label="테마 선택 닫기">닫기</button></header><label class="lab-theme-search"><span class="sr-only">테마 이름 검색</span><input type="search" placeholder="테마 이름 검색" aria-label="테마 이름 검색"></label></div><fieldset><legend class="sr-only">사이트 테마 선택</legend></fieldset><p class="lab-theme-empty" role="status" hidden>검색 결과가 없어요.</p><p class="lab-theme-notice" role="status">선택한 테마는 이 브라우저에 기억해요.</p>';
   const fieldset=dialog.querySelector('fieldset'),search=dialog.querySelector('input[type=search]');
   const cards=[];
   for(const theme of themes){
@@ -228,7 +236,8 @@
    sample.className='lab-theme-sample';
    sample.setAttribute('aria-hidden','true');
    const portrait=document.createElement('img');
-   portrait.src='/assets/units/'+theme.id+'.webp';
+   portrait.src=theme.art||'/assets/units/'+theme.id+'.webp';
+   if(theme.art)sample.classList.add('lab-theme-illustration');
    portrait.alt='';
    portrait.draggable=false;
    portrait.loading='lazy';

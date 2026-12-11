@@ -100,6 +100,18 @@ dialog#lab-theme-dialog{
 .lab-theme-card small{word-break:keep-all;overflow-wrap:break-word;font-size:11px;line-height:1.6;color:var(--theme-muted);text-align:center}
 .lab-theme-sample{display:grid;place-items:center;height:106px;border-radius:9px;background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--theme-accent) 16%,transparent),transparent 72%),var(--theme-panel);overflow:hidden;margin-bottom:5px}
 .lab-theme-sample>img{width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 4px 8px #0006)}
+.lab-theme-card .lab-theme-illustration>img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:72% center;filter:none}
+
+html.lab-dark[data-site-theme="christmas"] body .research-banner::before{
+ background:linear-gradient(90deg,#0b1c18 0%,#0b1c18e8 26%,#0b1c1808 76%),url("/assets/themes/christmas.webp") center right/auto 100% no-repeat,#0b1c18;
+}
+html.lab-dark[data-site-theme="christmas"] body .banner-characters{display:none}
+@media(max-width:600px){
+ html.lab-dark[data-site-theme="christmas"] body .research-banner::before{
+  background-image:linear-gradient(90deg,#0b1c18f5 0%,#0b1c18c9 44%,#0b1c1830 100%),url("/assets/themes/christmas.webp");
+  background-position:center,68% center;
+ }
+}
 .lab-theme-notice{font-size:12px;line-height:1.8;color:var(--theme-muted);margin:18px 0 0}
 @media(max-width:760px){
  .lab-sidebar nav .lab-theme-open{min-height:44px;font-size:12px;padding:8px}
