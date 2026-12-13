@@ -307,7 +307,7 @@
 
   function copyText(which) {
     const { wallet, cfg, now, goal, full, stages, base } = active;
-    const header = '스택 연구소 · 업그레이드 계산기 (' + U.STRATEGIES[cfg.strategy] + ')\n';
+    const header = '스택 연구소 · 알콩이 키우기 계산기 (' + U.STRATEGIES[cfg.strategy] + ')\n';
     const summary = '보유 골드 ' + gold(wallet) + ' · 예상 사용 ' + gold(now.used) + ' · 점수 ' + pct(growth(now.score, base.score))
       + '\n목표 예산 ' + gold(goal) + ' · 일괄 예상 사용 ' + gold(full.used) + ' · 점수 ' + pct(growth(full.score, base.score))
       + '\n' + U.STATS.map((name, i) => name + ' +' + full.counts[i] + '회 → Lv. ' + (cfg.items[i].level + full.counts[i])).join('\n') + '\n비용·성능은 추정값입니다.';
