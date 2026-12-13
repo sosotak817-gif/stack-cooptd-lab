@@ -14,10 +14,13 @@
 <body class="upgrade-page">
 <main class="up-wrap">
   <header class="up-hero">
-    <div>
-      <p class="up-kicker">STACK LAB / 성장 도구</p>
+    <div class="up-brand">
+      <img class="up-mascot" src="/assets/alkongi/mascot.png" alt="" width="86" height="86">
+      <div>
+      <p class="up-kicker">STACK LAB / 성장 도구 <span class="lab-beta-tag">(베타)</span></p>
       <h1>알콩이 키우기 계산기</h1>
       <p>같은 골드로 어디를 먼저 강화할지 비교해 보세요.</p>
+      </div>
     </div>
     <div id="up-quick" class="up-quick" aria-live="polite">현재 보유 골드 추천</div>
   </header>
@@ -25,12 +28,19 @@
   <noscript><p>계산기를 사용하려면 자바스크립트를 켜 주세요.</p></noscript>
   <form id="up-form" novalidate>
     <section class="up-card" aria-labelledby="up-gold-title">
-      <div class="up-head"><h2 id="up-gold-title">골드와 목표 예산</h2><button id="up-reset" type="button">전체 초기화</button></div>
+      <div class="up-head"><h2 id="up-gold-title"><img class="up-icon up-coin" src="/assets/alkongi/gold.png" alt="" width="28" height="28"> 골드와 목표 예산</h2><button id="up-reset" type="button">전체 초기화</button></div>
       <div class="up-grid" id="up-gold-fields"></div>
       <div class="up-actions"><button type="button" id="up-wallet-to-goal">보유 골드를 예산에 적용</button><div id="up-presets" class="up-actions" aria-label="목표 예산 프리셋"></div></div>
     </section>
-    <section class="up-card" aria-labelledby="up-stats-title">
-      <div class="up-head"><h2 id="up-stats-title">현재 캐릭터 스탯</h2></div>
+    <section class="up-card up-game-panel" aria-labelledby="up-stats-title">
+      <div class="up-head"><h2 id="up-stats-title">캐릭터 강화 미리보기</h2>
+        <div id="up-preview-buttons" class="up-game-buttons" role="group" aria-label="강화 미리보기 횟수">
+          <button type="button" data-preview="1" aria-pressed="true">×1</button>
+          <button type="button" data-preview="10" aria-pressed="false">×10</button>
+          <button type="button" data-preview="100" aria-pressed="false">×100</button>
+        </div>
+      </div>
+      <p class="up-muted">예산 계획을 바꾸지 않고, 게임 버튼별 스탯 변화와 입력한 비용만 미리 봐요.</p>
       <div id="up-stats" class="up-grid"></div>
     </section>
     <section class="up-card" aria-labelledby="up-cost-title">

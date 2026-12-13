@@ -36,12 +36,29 @@ async function main() {
     page.on('response', response => { if (response.status() === 404 && !response.url().includes('/api/')) missing.push(response.url()); });
     const base = 'http://127.0.0.1:' + server.address().port;
     await page.goto(base + '/');
-    await page.locator('.home-journey a[href="/upgrade/"]').click();
+    const homeLink = page.locator('.dashboard-tools a[href="/upgrade/"]');
+    assert.match(await homeLink.innerText(), /\(베타\)/);
+    assert.equal(await homeLink.locator('img').getAttribute('src'), '/assets/alkongi/mascot.png');
+    await homeLink.click();
     await page.waitForURL('**/upgrade/');
     await page.locator('#up-results h2').first().waitFor();
     assert.match(await page.locator('#up-quick').innerText(), /1.1M/);
-    assert.equal(await page.locator('.lab-sidebar a[aria-current="page"]').getAttribute('href'), '/upgrade/');
+    const menuLink = page.locator('.lab-sidebar a[aria-current="page"]');
+    assert.equal(await menuLink.getAttribute('href'), '/upgrade/');
+    assert.match(await menuLink.innerText(), /\(베타\)/);
+    assert.equal(await menuLink.locator('img').getAttribute('src'), '/assets/alkongi/mascot.png');
     assert.equal(await page.locator('.up-steps > details').count(), 5);
+    assert.equal(await page.locator('.up-game-stat img').count(), 8);
+    assert.equal(await page.locator('#up-preview-buttons [aria-pressed=true]').innerText(), '×1');
+    await page.getByRole('button', { name: '×100', exact: true }).click();
+    assert.match(await page.locator('#up-preview-0').innerText(), /11,700/);
+    assert.match(await page.locator('#up-preview-0').innerText(), /5.1M/);
+    assert.match(await page.locator('#up-quick').innerText(), /1.1M/);
+    await page.getByRole('button', { name: '×10', exact: true }).click();
+    assert.match(await page.locator('#up-preview-2').innerText(), /69%/);
+    await page.locator('.up-stat-edit > summary').first().click();
+    assert.ok(await page.locator('#up-0-level').isVisible());
+
 
     const fit = async width => {
       await page.setViewportSize({ width, height: 900 });

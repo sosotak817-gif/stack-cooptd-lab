@@ -159,3 +159,16 @@ html.lab-dark body .lab-achievement-popup {
  100% { transform: rotate(var(--angle)) translateX(6rem); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .lab-achievement-sparks { display: none; } }
+
+/* Main-menu and dashboard shortcut for the Alkongi beta calculator. */
+.lab-beta-tag { display:inline-block; color:#ffdb94; font-size:.78em; font-weight:760; white-space:nowrap; vertical-align:baseline; }
+.lab-sidebar nav>a.lab-alkongi-link { gap:7px; line-height:1.28; align-items:center; }
+.lab-alkongi-link img { width:25px; height:25px; flex:0 0 25px; object-fit:contain; }
+.lab-sidebar nav>a.lab-alkongi-link .lab-alkongi-label { width:auto; text-align:left; font:inherit; color:inherit; white-space:normal; }
+.alkongi-tool-tile .alkongi-tile-icon { width:46px; height:46px; flex:0 0 46px; object-fit:contain; }
+.dashboard-tools .alkongi-tool-tile { border-color:#9c687b; }
+.dashboard-tools .alkongi-tool-tile:hover { border-color:#edb17a; }
+@media(max-width:760px) {
+  .dashboard-tools .alkongi-tool-tile { flex-direction:row; text-align:left; gap:8px; padding:9px 10px; }
+  .alkongi-tool-tile .alkongi-tile-icon { width:34px; height:34px; flex-basis:34px; }
+}

@@ -8,7 +8,9 @@
   const number = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 6 });
   const percent = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 3 });
   const condensed = new Intl.NumberFormat('en', { maximumFractionDigits: 3, useGrouping: false });
-  let delay, active, stamp;
+  let delay, active, stamp, previewCount = 1;
+  const spriteNames = ['attack', 'health', 'chance', 'damage'];
+  const icon = (name, className = '') => '<img class="up-icon ' + className + '" src="/assets/alkongi/' + name + '.png" alt="" width="32" height="32">';
   const notes = {
     balanced: '평균 공격 피해와 생존력을 같이 높입니다. 체력에 비례해 공격 기회가 늘어난다는 가정입니다.',
     attack: '체력을 제외하고 치명타 확률을 포함한 평균 공격 피해를 최대화합니다.',
@@ -34,11 +36,15 @@
 
   $('up-gold-fields').innerHTML = goldInput('up-wallet', '현재 보유 골드') + goldInput('up-goal', '목표 투자 예산');
   $('up-presets').innerHTML = U.PRESETS.map(x => '<button type="button" data-preset="' + x + '">' + gold(x) + '</button>').join('');
-  $('up-stats').innerHTML = U.STATS.map((name, i) => '<section class="up-tile up-s' + i + '"><h3>' + name + '</h3>'
+  $('up-stats').innerHTML = U.STATS.map((name, i) => '<section class="up-tile up-game-stat up-s' + i + '">'
+    + '<div class="up-stat-top">' + icon(spriteNames[i], 'up-stat-icon') + '<div><h3>' + name + '</h3>'
+    + '<p class="up-stat-level" id="up-preview-level-' + i + '"></p></div></div>'
+    + '<div class="up-stat-preview" id="up-preview-' + i + '"></div>'
+    + '<details class="up-stat-edit"><summary>수치 편집</summary>'
     + statField(i, 'level', '현재 레벨', 'numeric') + statField(i, 'value', i > 1 ? '현재 수치 (%)' : '현재 수치')
     + statField(i, 'gain', i > 1 ? '1회 증가량 (%p)' : '1회 증가량')
-    + '<div class="up-actions"><button type="button" data-reset-stat="' + i + '">스탯 초기화</button></div></section>').join('');
-  $('up-costs').innerHTML = U.STATS.map((name, i) => '<section class="up-tile up-s' + i + '"><h3>' + name + '</h3>'
+    + '<div class="up-actions"><button type="button" data-reset-stat="' + i + '">스탯 초기화</button></div></details></section>').join('');
+  $('up-costs').innerHTML = U.STATS.map((name, i) => '<section class="up-tile up-s' + i + '"><h3 class="up-icon-title">' + icon(spriteNames[i]) + name + '</h3>'
     + U.BUNDLES.map(n => goldInput('up-' + i + '-cost-' + n, n + '회 비용')).join('')
     + '<p class="up-warn" id="up-est-' + i + '" hidden>완료한 강화로 갱신된 예상값 · 실제 게임 비용으로 수정 가능</p></section>').join('');
 
@@ -89,8 +95,38 @@
   }
 
   function parseMoney(id) { return U.parseGold($(id).value, $(id + '-unit').value); }
+  function renderPreview() {
+    $('up-preview-buttons').querySelectorAll('button').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.preview) === previewCount));
+    });
+    const cap = U.parseNumber($('up-cap').value);
+    for (let i = 0; i < U.STATS.length; i++) {
+      const level = U.parseNumber($('up-' + i + '-level').value);
+      const from = U.parseNumber($('up-' + i + '-value').value);
+      const gain = U.parseNumber($('up-' + i + '-gain').value);
+      const cost = parseMoney('up-' + i + '-cost-' + previewCount);
+      const estimated = estimates[i][U.BUNDLES.indexOf(previewCount)];
+      const suffix = i > 1 ? '%' : '';
+      let count = previewCount;
+      if (i === 2 && Number.isFinite(cap) && gain > 0) {
+        count = Math.min(count, Math.max(0, Math.ceil((cap - from) / gain - 1e-10)));
+      }
+      const raw = from + gain * count;
+      const to = i === 2 && Number.isFinite(cap) ? Math.max(from, Math.min(cap, raw)) : raw;
+      const capped = i === 2 && count < previewCount;
+      $('up-preview-level-' + i).textContent = Number.isFinite(level)
+        ? 'Lv. ' + level + (count ? ' → ' + (level + count) : '') : 'Lv. —';
+      $('up-preview-' + i).innerHTML = '<p class="up-stat-values"><span>' + (Number.isFinite(from) ? number.format(from) + suffix : '—')
+        + '</span><span aria-label="에서">▸</span><strong>' + (Number.isFinite(to) ? number.format(to) + suffix : '—')
+        + '</strong></p><p class="up-cost-chip">' + icon('gold', 'up-coin')
+        + (capped ? (count ? '상한으로 ' + count + '회까지만 유효' : '확률 상한 도달') : Number.isFinite(cost) ? gold(cost) + (estimated ? ' 예상' : '') : '비용 미입력')
+        + '</p>';
+    }
+  }
+
   function refreshInputs() {
     $('up-custom-wrap').hidden = $('up-division').value !== 'custom';
+    renderPreview();
     $('up-strategy-note').textContent = notes[$('up-strategy').value];
     estimates.forEach((flags, i) => { $('up-est-' + i).hidden = !flags.some(Boolean); });
   }
@@ -147,7 +183,8 @@
   form.addEventListener('click', event => {
     const btn = event.target.closest('button');
     if (!btn || btn.type === 'submit') return;
-    if (btn.id === 'up-reset') reset();
+    if (btn.dataset.preview) { previewCount = Number(btn.dataset.preview); renderPreview(); return; }
+    if (btn.id === 'up-reset') { previewCount = 1; reset(); }
     else if (btn.id === 'up-wallet-to-goal') {
       normalizeMoney('up-wallet');
       const wallet = parseMoney('up-wallet');
@@ -240,7 +277,7 @@
     $('up-quick').innerHTML = order ? '<span>보유 골드 ' + gold(wallet) + ' · 첫 추천</span><strong>' + U.STATS[order.i] + ' +' + number.format(order.n) + '회</strong><span>전략 점수 ' + pct(growth(now.score, base.score)) + ' 예상</span>'
       : '<span>현재 보유 골드 ' + gold(wallet) + '</span><strong>가능한 추천 없음</strong>';
     const efficiency = '<p class="up-muted">동일한 효율이 유지된다고 가정한 100만 골드당 전략 점수 증가율입니다. 실제 100만 골드 투자 결과와는 다릅니다.</p><ol class="up-rank">' + ranking.map(({ i, normalized, logGain }) =>
-      '<li class="up-s' + i + '"><label for="up-meter-' + i + '">' + U.STATS[i] + '</label><meter id="up-meter-' + i + '" min="0" max="1" value="' + normalized / max + '"></meter><output>' + (logGain > 0 ? fmtRank(normalized) : '미반영') + '</output></li>').join('') + '</ol>' + costAudit();
+      '<li class="up-s' + i + '"><label for="up-meter-' + i + '">' + icon(spriteNames[i]) + U.STATS[i] + '</label><meter id="up-meter-' + i + '" min="0" max="1" value="' + normalized / max + '"></meter><output>' + (logGain > 0 ? fmtRank(normalized) : '미반영') + '</output></li>').join('') + '</ol>' + costAudit();
     const walletView = dataList([
       ['추천 횟수', now.counts.map((n, i) => n ? U.STATS[i] + ' ' + number.format(n) + '회' : '').filter(Boolean).join(' · ') || '없음'],
       ['예상 사용 / 잔여 골드', gold(now.used) + ' / ' + gold(now.available)],
@@ -249,7 +286,7 @@
       + orderDetails('보유 골드 강화 순서 · 완료 체크', 0, true);
     const capNote = cfg.items[2].originalValue > cfg.cap ? '<p class="up-warn">전투 계산은 입력한 치명타 확률을 설정한 상한으로 제한합니다.</p>' : '';
     const targets = capNote + '<div class="up-grid">' + U.STATS.map((name, i) =>
-      '<section class="up-tile up-s' + i + '"><h3>' + name + '</h3>' + dataList([
+      '<section class="up-tile up-s' + i + '"><h3 class="up-icon-title">' + icon(spriteNames[i]) + name + '</h3>' + dataList([
         ['레벨', number.format(cfg.items[i].level) + ' → ' + number.format(cfg.items[i].level + full.counts[i])],
         ['수치', value(cfg.items[i].originalValue, i) + ' → ' + value(full.metrics.values[i], i)],
         ['강화', number.format(full.counts[i]) + '회'],
