@@ -305,6 +305,18 @@
     }).sort((a, b) => b.efficiency - a.efficiency || a.i - b.i);
   }
 
+  // Separate pure one-step performance from score per gold and from the wallet plan.
+  function nextUpgrade(cfg) {
+    const counts = [0, 0, 0, 0], base = measure(cfg, counts).score;
+    const rows = rank(cfg, counts).map(row => {
+      const eligible = cfg.items[row.i].limit > 0;
+      return { ...row, eligible, gain: eligible ? (measure(cfg, add(counts,row.i)).score - base) / base : 0 };
+    });
+    const candidates = rows.filter(row => row.eligible && row.gain > 0);
+    const byGain = candidates.slice().sort((a,b) => b.gain - a.gain || a.i - b.i);
+    return { byGain, byEfficiency:candidates.filter(row => Number.isFinite(row.cost)), rows };
+  }
+
   function paid(cfg, counts) {
     return cfg.items.map((item, i) => item.model.total(counts[i]));
   }
@@ -484,5 +496,5 @@
   }
 
   return { UNITS, STATS, STRATEGIES, DEFAULTS, CURRENT_LEVELS, PRESETS, BUNDLES, parseGold, goldParts, parseNumber, priceModel, mergeObservations, calibratedModel,
-    statAtLevel, prepare, measure, rank, plan, plans, stageBudgets, savingAdvice, buttons, applyCompleted };
+    statAtLevel, prepare, measure, rank, nextUpgrade, plan, plans, stageBudgets, savingAdvice, buttons, applyCompleted };
 });

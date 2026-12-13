@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="알콩이 육성 스탯으로 스테이지 올크리 생존과 필요한 평균 시도 횟수를 계산합니다.">
+  <title>스테이지 클리어 각 | 알콩이 키우기</title>
+  <link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/upgrade.css"><link rel="stylesheet" href="/equipment.css"><link rel="stylesheet" href="/alkongi-stage.css">
+  <script src="/upgrade-observations.js" defer></script><script src="/upgrade-core.js" defer></script>
+  <script src="/upgrade-store.js" defer></script><script src="/alkongi-stage-core.js" defer></script><script src="/alkongi-stage-page.js" defer></script>
+</head>
+<body class="upgrade-page equipment-page alkongi-stage">
+<main class="up-wrap">
+  <nav class="up-feature-tabs" aria-label="알콩이 계산기 기능"><a href="/upgrade/">육성</a><a href="/equipment/">츄르뽑기</a><a href="/alkongi-stage/" aria-current="page">스테이지 클리어 각</a></nav>
+  <header class="eq-intro"><img src="/assets/alkongi/mascot.png" width="36" height="36" alt=""><div><h1>스테이지 클리어 각</h1><p id="as-player"></p></div></header>
+  <noscript>스테이지 계산에는 자바스크립트가 필요합니다.</noscript>
+  <form id="as-form">
+    <div class="up-card as-enemies">
+      <section><h2>쫄병</h2><div class="as-enemy-grid">
+        <label class="up-field">마릿수<input id="as-count" value="3" inputmode="numeric" maxlength="3"></label>
+        <label class="up-field">1마리 체력<input id="as-mob-hp" placeholder="예: 106K" inputmode="decimal" maxlength="20"></label>
+        <label class="up-field">1타 피해<input id="as-mob-damage" placeholder="예: 1K" inputmode="decimal" maxlength="20"></label>
+      </div></section>
+      <section><h2>보스</h2><div class="as-enemy-grid boss">
+        <label class="up-field">체력<input id="as-boss-hp" placeholder="예: 530.4K" inputmode="decimal" maxlength="20"></label>
+        <label class="up-field">1타 피해<input id="as-boss-damage" placeholder="예: 3K" inputmode="decimal" maxlength="20"></label>
+      </div></section>
+    </div>
+    <section class="up-card eq-recommendation as-result" aria-labelledby="as-title">
+      <div class="eq-result-head"><h2 id="as-title">올크리 판정</h2><button type="button" id="as-open">세부 보기</button></div>
+      <div id="as-result" role="status" aria-live="polite"><p>몬스터 체력과 피해를 입력하면 바로 계산해요.</p></div>
+    </section>
+    <dialog id="as-detail" class="eq-picker" aria-labelledby="as-detail-title">
+      <div class="up-head"><h2 id="as-detail-title">세부 보기 · 전투 가정</h2><button type="button" id="as-close">닫기</button></div>
+      <div class="up-grid as-options">
+        <label class="up-field">적 공속 (내 공속 = 1)<input id="as-speed" value="1" inputmode="decimal" maxlength="8"></label>
+        <label class="up-field">쫄병 공격 방식<select id="as-mode"><option value="sequential">한 마리씩</option><option value="parallel">동시에 공격</option></select></label>
+      </div>
+      <p class="up-muted">쫄병을 모두 잡은 뒤 보스와 싸워요. 각 전투에서 같은 시각에는 내가 먼저 때리고, 체력이 0이면 실패예요. 회복·광역 피해·장비 및 전투 버프는 반영하지 않아요.</p>
+      <p class="up-muted">강화 레벨에서 계산한 공격력에 치명타 피해 배율을 곱해요. 독립 타격으로 가정해 올크리 확률은 (치명타 확률)<sup>필요 타격 수</sup>예요. 평균 시도 횟수는 확률의 역수이며, 일부만 치명타가 나오는 클리어는 포함하지 않아요.</p>
+      <div id="as-detail-results"></div>
+    </dialog>
+  </form>
+</main>
+</body>
+</html>

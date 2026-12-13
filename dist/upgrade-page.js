@@ -228,6 +228,7 @@
     store.save(snap);
     const key = JSON.stringify(snap);
     if (active && stamp === key) { if (manual) message('계산을 완료했습니다.'); return; }
+    $('up-next').hidden = true;
     try {
       const stats = U.STATS.map((_, i) => {
         const level = U.parseNumber($('up-' + i + '-level').value);
@@ -238,6 +239,7 @@
       });
       const cfg = U.prepare(stats, U.parseNumber($('up-cap').value), $('up-strategy').value,
         pricesAuto ? U.mergeObservations(observations, extraObservations) : null);
+      renderNext(cfg);
       const wallet = parseMoney('up-wallet');
       if (!Number.isFinite(wallet)) throw Error('보유 골드를 확인해 주세요. 89.3K처럼 입력할 수 있습니다.');
       const now = U.plan(cfg, wallet);
@@ -326,6 +328,28 @@
           (model.calibrated ? (referenceMode === 'observed' ? '사진 표시 ' : '사진 선형 보정 ') : estimated?.[j] ? '이전 추정 ' : '입력 ') + gold(observed))
         + '<br>예산 계산 ' + gold(estimate) + (error === null ? '' : ' (' + pct(error) + ')') + '</p>').join('')
       + (model.inconsistent ? '<p class="up-warn">입력값이 일관된 상승 비용과 맞지 않아 근사했습니다. 게임 수치를 다시 확인해 주세요.</p>' : '') + '</section>').join('') + '</div></details>';
+  }
+
+  function renderNext(cfg) {
+    const { byGain, byEfficiency, rows } = U.nextUpgrade(cfg);
+    const first = byGain[0], efficient = byEfficiency[0], box = $('up-next');
+    const explain = i => {
+      const row = rows.find(r => r.i === i);
+      if (i === 2 && cfg.strategy === 'critical') return '올크리 고정 전략이라 치명타 확률은 점수에 반영하지 않아요.';
+      if (cfg.strategy === 'survival') return '생존형 전략이라 체력만 평가해요.';
+      if (i === 2 && !row.eligible) return '설정한 치명타 확률 상한에 도달했어요.';
+      if (row.gain <= 0) return '이 전략에서 다음 1회의 점수 상승이 없어요.';
+      return '1회 ' + pct(row.gain) + ' · 성능 ' + (byGain.indexOf(row) + 1) + '위 · 골드당 효율 ' + (byEfficiency.includes(row) ? (byEfficiency.indexOf(row) + 1) + '위' : '계산 범위 밖');
+    };
+    box.hidden = false;
+    box.innerHTML = '<div class="up-head"><h2>다음 강화 1회</h2><span>' + U.STRATEGIES[cfg.strategy] + '</span></div>'
+      + (first ? dataList([
+        ['비용 제외 · 성능 1위', U.STATS[first.i] + ' ' + pct(first.gain)],
+        ['보유 골드 무관 · 골드당 효율 1위', efficient ? U.STATS[efficient.i] + ' (' + gold(efficient.cost) + ')' : '계산 범위 밖']
+      ]) : '<p>선택한 전략에서 더 올라가는 스탯이 없어요.</p>')
+      + '<details><summary>치명타 추천 근거</summary>' + dataList([
+        ['치명타 확률', explain(2)], ['치명타 피해', explain(3)]
+      ]) + '<p class="up-muted">보유 골드 추천은 실제로 쓸 수 있는 예산 안에서 조합을 다시 고르므로 이 순위와 다를 수 있어요.</p></details>';
   }
 
   function render() {

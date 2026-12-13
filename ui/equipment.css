@@ -102,3 +102,8 @@ html.lab-dark body.equipment-page main :is(.eq-toolbar button,.eq-result-head bu
   .eq-summary-row { padding-block:3px; }
   html.lab-dark body.equipment-page main .eq-result-head button { min-height:32px; }
 }
+
+@media(max-width:360px) {
+  .equipment-page:not(.alkongi-stage) .eq-intro img {display:none}
+  .equipment-page:not(.alkongi-stage) .eq-toolbar .eq-gold-link {padding-inline:4px;font-size:11px}
+}

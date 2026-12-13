@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
     page.on('response', r => { if (r.status() === 404 && !r.url().includes('/api/')) missing.push(r.url()); });
     const url = 'http://127.0.0.1:' + server.address().port;
     await page.goto(url+'/upgrade/');
-    await page.getByRole('link',{name:'츄르 장비 뽑기',exact:true}).click();
+    await page.getByRole('link',{name:'츄르뽑기',exact:true}).click();
     await page.waitForURL('**/equipment/');
     const frame = page.frameLocator('iframe[src="/equipment/"]');
     await frame.getByRole('heading',{name:'츄르 장비 뽑기',exact:true}).waitFor();

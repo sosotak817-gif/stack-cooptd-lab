@@ -1,0 +1,25 @@
+.alkongi-stage .up-feature-tabs {display:flex;flex-wrap:nowrap}
+.alkongi-stage .up-feature-tabs a {white-space:nowrap}
+.alkongi-stage #as-form {display:grid;gap:8px}
+.as-enemies {display:grid;grid-template-columns:1.5fr 1fr;gap:10px;padding:10px}
+.as-enemies h2 {margin-bottom:4px}
+.as-enemy-grid {display:grid;grid-template-columns:.65fr 1fr 1fr;gap:5px}
+.as-enemy-grid.boss {grid-template-columns:1fr 1fr}
+.alkongi-stage .as-enemy-grid input {padding-inline:5px}
+.alkongi-stage .as-result {padding:9px}
+.as-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+.as-metrics p {background:#30232e;border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-size:11px}
+.as-metrics b {display:block;color:var(--up-accent);font-size:clamp(13px,3vw,19px);line-height:1.25;overflow-wrap:anywhere}
+#as-result h3 {font-size:16px}
+#as-result .as-fail {color:#ffc0a7}
+#as-result .as-pass {color:var(--up-accent)}
+#as-result .as-note {color:var(--up-muted);font-size:11px}
+.as-options {margin:8px 0}
+#as-detail-results dl {margin-bottom:0}
+@media(max-width:600px) {
+  .alkongi-stage .up-feature-tabs {gap:4px}
+  .alkongi-stage .up-feature-tabs a {padding-inline:8px;font-size:12px}
+  .as-enemies {grid-template-columns:1fr;gap:6px;padding:7px}
+  .as-enemies h2 {font-size:13px}
+  .alkongi-stage .as-enemies .up-field {gap:2px}
+}
