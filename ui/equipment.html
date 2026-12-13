@@ -16,37 +16,47 @@
 <body class="upgrade-page equipment-page">
 <main class="up-wrap">
   <nav class="up-feature-tabs" aria-label="알콩이 계산기 기능"><a href="/upgrade/">골드 강화</a><a href="/equipment/" aria-current="page">츄르 장비 뽑기</a></nav>
-  <header class="up-hero eq-hero">
-    <div class="up-brand"><img class="up-mascot" src="/assets/alkongi/mascot.png" alt="" width="86" height="86">
-      <div><p class="up-kicker">알콩이 키우기 계산기 (베타)</p><h1>츄르 장비 뽑기</h1><p>지금 낀 대포와 전차를 기준으로 츄르를 나눠 보세요.</p></div>
+  <header class="eq-intro">
+    <img src="/assets/alkongi/mascot.png" width="36" height="36" alt="">
+    <div><h1>츄르 장비 뽑기</h1><p>1회 50츄르 · 100회 500츄르</p></div>
+    <div class="eq-toolbar">
+      <a class="eq-gold-link" href="/upgrade/" aria-label="골드 강화">골드</a>
+      <button type="button" data-eq-dialog="eq-settings" aria-label="캐릭터 레벨 설정">설정</button>
+      <button type="button" data-eq-dialog="eq-rates" aria-label="소환 확률표">확률</button>
     </div>
-    <div class="up-quick"><span>게임에서 소모되는 츄르</span><strong>100회 500츄르</strong><span>1회 50츄르 · 100회는 회당 5츄르</span></div>
   </header>
-  <p class="up-note">대포와 전차의 소환 확률은 같고, 레벨과 진행도는 따로 쌓입니다. 이 계산기는 각 뽑기 직전에 해당 레벨 확률을 적용한다고 가정합니다. 레벨을 넘는 100회 묶음의 실제 처리 방식, 합성, 천장과 보유 중인 미장착 장비는 반영하지 않습니다.</p>
   <noscript>장비 뽑기 계산에는 자바스크립트가 필요합니다.</noscript>
   <form id="up-form" novalidate>
-    <section class="up-card" aria-labelledby="eq-wallet-heading">
-      <div class="up-head"><h2 id="eq-wallet-heading">보유 츄르와 추천 기준</h2></div>
-      <div class="up-grid">
-        <label class="up-field">현재 보유 츄르<input id="eq-wallet" inputmode="numeric" autocomplete="off" maxlength="13"></label>
-        <label class="up-field">추천 기준<select id="eq-objective"><option value="balanced">균형 · 기대 공격력 × 기대 체력</option><option value="attack">대포 · 공격력 우선</option><option value="health">전차 · 체력 우선</option></select></label>
+    <section class="up-card eq-inputs" aria-label="뽑기 정보 입력">
+      <div class="up-grid eq-budget">
+        <label class="up-field">보유 츄르<input id="eq-wallet" inputmode="numeric" autocomplete="off" maxlength="13"></label>
+        <label class="up-field">추천 기준<select id="eq-objective"><option value="balanced">공격·체력 균형</option><option value="attack">공격력 우선</option><option value="health">체력 우선</option></select></label>
       </div>
-    </section>
-    <section class="up-card" aria-labelledby="eq-equipment-heading">
-      <div class="up-head"><h2 id="eq-equipment-heading">현재 장착 장비와 진행도</h2><button type="button" id="eq-use-upgrade">골드 계산기의 캐릭터 레벨 사용</button></div>
-      <p class="up-muted">진행 횟수는 현재 소환 레벨에서 이미 뽑은 수입니다. 장착 장비는 아이콘을 눌러 골라 주세요.</p>
       <div class="eq-columns" id="eq-tracks"></div>
+      <p id="eq-status" role="status" aria-live="polite"></p>
     </section>
-    <section class="up-card eq-submit"><button type="submit" class="up-primary">보유 츄르로 계산</button><p id="eq-status" role="status" aria-live="polite"></p></section>
+    <div id="eq-results"></div>
+    <dialog class="eq-picker" id="eq-settings" aria-labelledby="eq-settings-title">
+      <header class="up-head"><h2 id="eq-settings-title">캐릭터 레벨 설정</h2><button type="button" data-eq-close>닫기</button></header>
+      <p class="up-muted">현재 캐릭터 레벨로 장비의 기대 상승량을 계산합니다.</p>
+      <div class="up-grid eq-budget">
+        <label class="up-field">캐릭터 공격력 레벨<input id="eq-base-0" inputmode="numeric" maxlength="9"></label>
+        <label class="up-field">캐릭터 체력 레벨<input id="eq-base-1" inputmode="numeric" maxlength="9"></label>
+      </div>
+      <button type="button" id="eq-use-upgrade">골드 계산기 레벨 가져오기</button>
+      <p id="eq-settings-status" role="status"></p>
+    </dialog>
   </form>
-  <div id="eq-results"></div>
-  <section class="up-card eq-rates">
-    <details><summary>레벨별 게임 표시 확률</summary>
-      <div class="up-actions"><label class="up-field">소환 레벨<select id="eq-table-level"></select></label></div>
-      <p class="up-muted">대포와 전차에 공통입니다. Lv.1은 참고용이며 계획은 Lv.2부터 시작합니다. Lv.16 이후는 표가 확인되지 않아 계산을 멈춥니다.</p>
-      <div id="eq-odds"></div>
-    </details>
-  </section>
+  <dialog class="eq-picker" id="eq-detail" aria-labelledby="eq-detail-title">
+    <header class="up-head"><h2 id="eq-detail-title">세부 결과</h2><button type="button" data-eq-close>닫기</button></header>
+    <div id="eq-detail-body"></div>
+  </dialog>
+  <dialog class="eq-picker" id="eq-rates" aria-labelledby="eq-rates-title">
+    <header class="up-head"><h2 id="eq-rates-title">소환 확률표</h2><button type="button" data-eq-close>닫기</button></header>
+    <p class="up-muted">대포와 전차에 공통입니다. 계산은 Lv.2부터 Lv.15까지 지원합니다. 매 뽑기 직전의 소환 레벨을 적용한다고 가정하며, 합성·천장·미장착 보유 장비는 반영하지 않습니다.</p>
+    <div class="up-actions"><label class="up-field">소환 레벨<select id="eq-table-level"></select></label></div>
+    <div id="eq-odds"></div>
+  </dialog>
   <dialog class="eq-picker" id="eq-picker" aria-labelledby="eq-picker-title">
     <header class="up-head"><h2 id="eq-picker-title">장착 장비 선택</h2><button type="button" id="eq-picker-close" aria-label="장비 선택 닫기">닫기</button></header>
     <div id="eq-options"></div>

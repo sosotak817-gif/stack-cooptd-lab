@@ -28,11 +28,21 @@ const { chromium } = require('playwright');
     await page.waitForURL('**/equipment/');
     const frame = page.frameLocator('iframe[src="/equipment/"]');
     await frame.getByRole('heading',{name:'츄르 장비 뽑기',exact:true}).waitFor();
+    for (const [width,height] of [[1440,900],[390,740],[320,600]]) {
+      await page.setViewportSize({width,height});
+      await frame.locator('#eq-level-0').fill('8');
+      await frame.locator('#eq-level-1').fill('8');
+      const box = await frame.locator('#eq-results').boundingBox();
+      A.ok(box && box.y + box.height <= height - (width < 760 ? 60 : 0),
+        'dashboard fits above workspace navigation: ' + width + '×' + height + ', bottom ' + (box?.y + box?.height));
+    }
     // Also test the direct standalone entry and persisted interaction.
     await page.goto(url+'/equipment/');
-    for (const width of [1440,390,320]) {
-      await page.setViewportSize({width,height:900});
+    for (const [width,height] of [[1440,900],[390,740],[320,600]]) {
+      await page.setViewportSize({width,height});
       A.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),false);
+      A.ok(await page.evaluate(() => document.querySelector('#eq-results').getBoundingClientRect().bottom <= innerHeight),
+        'dashboard buttons fit on direct page: ' + width + '×' + height);
     }
     A.match(await page.locator('#eq-equipped-0').innerText(),/강화 대포 I/);
     A.match(await page.locator('#eq-equipped-1').innerText(),/일반 전차 III/);
@@ -42,19 +52,36 @@ const { chromium } = require('playwright');
     await page.locator('#eq-equipped-1').click();
     await page.getByRole('button',{name:'낡은 전차 III 선택',exact:true}).click();
     await page.locator('#eq-objective').selectOption('attack');
+    await page.locator('#eq-level-0').fill('2');
     await page.locator('#eq-count-0').fill('199');
     await page.locator('#eq-wallet').fill('500');
-    A.match(await page.locator('#eq-results').innerText(),/대포 100회/);
-    A.match(await page.locator('#eq-results').innerText(),/Lv.2 → Lv.3/);
+    A.match(await page.locator('#eq-results').innerText(),/대포\s+100회/);
+    A.match(await page.locator('#eq-results').innerText(),/사용 츄르\s+500/);
+    A.doesNotMatch(await page.locator('#eq-results').innerText(),/Lv.2 → Lv.3/);
+    await page.getByRole('button',{name:'세부 보기',exact:true}).click();
+    A.match(await page.getByRole('dialog',{name:'세부 결과'}).innerText(),/Lv.2 → Lv.3/);
+    await page.keyboard.press('Escape');
+    A.equal(await page.locator('#eq-detail').isVisible(),false);
+    A.equal(await page.locator('[data-eq-dialog="eq-detail"]').evaluate(el => el === document.activeElement),true);
+    await page.getByRole('button',{name:'캐릭터 레벨 설정',exact:true}).click();
+    await page.locator('#eq-base-0').fill('1100');
+    await page.locator('#eq-settings [data-eq-close]').click();
     await page.reload();
     A.match(await page.locator('#eq-equipped-0').innerText(),/낡은 대포 II/);
     A.match(await page.locator('#eq-equipped-1').innerText(),/낡은 전차 III/);
     A.equal(await page.locator('#eq-count-0').inputValue(),'199');
-    await page.locator('.eq-rates summary').click();
+    A.equal(await page.locator('#eq-base-0').inputValue(),'1100');
+    await page.getByRole('button',{name:'소환 확률표',exact:true}).click();
     await page.locator('#eq-table-level').selectOption('15');
     A.match(await page.locator('#eq-odds').innerText(),/마도 대포 IV/);
     A.match(await page.locator('#eq-odds').innerText(),/마도 전차 IV/);
     A.deepEqual(errors,[]); A.deepEqual(missing,[]);
+    if (process.env.EQ_SCREENSHOT) {
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({width:390,height:740});
+      await page.evaluate(() => scrollTo(0,0));
+      await page.screenshot({path:process.env.EQ_SCREENSHOT});
+    }
     console.log('equipment browser: shared tab, responsive widths, independent icon selection, level crossing, odds and restore OK');
   } finally {
     await browser?.close();
