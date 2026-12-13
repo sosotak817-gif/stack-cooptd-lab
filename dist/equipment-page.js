@@ -8,7 +8,7 @@
   const pct = n => pctFmt.format(n * 100) + '%';
   const status = $('eq-status'), dialog = $('eq-picker');
   const savedKey = 'stacklab:equipment-form:v1';
-  const baseLevels = [1061, 1000];
+  const baseLevels = U.CURRENT_LEVELS;
   let equipped = [8, 6], picking = -1, openedBy = null;
 
   $('eq-tracks').innerHTML = E.TYPES.map((name, i) => '<section class="up-tile eq-track"><h3>' + name + '</h3>'

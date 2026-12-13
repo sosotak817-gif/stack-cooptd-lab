@@ -2,7 +2,7 @@
   'use strict';
   const U = window.StackUpgrade;
   const store = window.StackUpgradeStore;
-  const observations = window.StackUpgradeObservations;
+  const observations = window.StackUpgradeObservations.prices;
   let extraObservations = [], pricesAuto = true;
   const $ = id => document.getElementById(id);
   const form = $('up-form'), results = $('up-results'), status = $('up-status');
@@ -11,7 +11,6 @@
   const percent = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 3 });
   const condensed = new Intl.NumberFormat('en', { maximumFractionDigits: 3, useGrouping: false });
   let delay, active, stamp, previewCount = 1;
-  const exampleLevels = [1061, 1000, 285, 272];
   const spriteNames = ['attack', 'health', 'chance', 'damage'];
   const icon = (name, className = '') => '<img class="up-icon ' + className + '" src="/assets/alkongi/' + name + '.png" alt="" width="32" height="32">';
   const notes = {
@@ -70,7 +69,7 @@
 
   function reset() {
     const rows = U.mergeObservations(observations, extraObservations);
-    exampleLevels.forEach((level, i) => {
+    U.CURRENT_LEVELS.forEach((level, i) => {
       const model = U.calibratedModel(i, level, rows);
       setStat(i, { level, costs: U.BUNDLES.map(n => model.reference(level, n)?.gold ?? model.total(n)),
         estimated: U.BUNDLES.map(n => model.reference(level, n)?.mode !== 'observed') });

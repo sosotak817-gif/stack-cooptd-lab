@@ -50,7 +50,9 @@ async function main() {
     assert.equal(await page.locator('#up-goal,#up-division,#up-custom').count(), 0);
     assert.equal(await page.locator('#up-stats input').count(), 4);
     assert.match(await page.locator('#up-preview-0').innerText(), /10,710[\s\S]*44.2K 관측/);
-    assert.match(await page.locator('#up-preview-1').innerText(), /51,000[\s\S]*36.8K 관측/);
+    assert.match(await page.locator('#up-preview-1').innerText(), /51,450[\s\S]*37.8K 관측/);
+    assert.match(await page.locator('#up-preview-2').innerText(), /67%[\s\S]*345.7K 관측/);
+    assert.match(await page.locator('#up-preview-3').innerText(), /1,440%[\s\S]*136.6K 관측/);
     assert.equal(await page.locator('.up-game-stat img').count(), 8);
     assert.equal(await page.locator('#up-preview-buttons [aria-pressed=true]').innerText(), '×1');
     await page.locator('#up-0-level').fill('1060');

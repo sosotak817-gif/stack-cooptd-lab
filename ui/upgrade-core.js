@@ -1,21 +1,21 @@
 /* Independent cost, combat and budget models; no site or game state. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.StackUpgrade = factory();
-})(globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./upgrade-observations.js'));
+  else root.StackUpgrade = factory(root.StackUpgradeObservations);
+})(globalThis, function (observed) {
   'use strict';
   const UNITS = { '': 1, K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
   const MAX_GOLD = 1e15;
   const STATS = ['공격력', '체력', '치명타 확률', '치명타 피해'];
   const STRATEGIES = { balanced: '균형형', attack: '공격형', survival: '생존형', critical: '올크리형' };
-  const DEFAULTS = [
-    { level: 1060, value: 10700, gain: 10, costs: [44000, 446900, 5100000] },
-    { level: 980, value: 50000, gain: 50, costs: [34700, 352000, 4000000] },
-    { level: 285, value: 67, gain: .2, costs: [345700, 3700000, 79100000] },
-    { level: 272, value: 1410, gain: 5, costs: [127100, 1300000, 24300000] }
-  ];
-  const PRESETS = [1e6, 5e6, 1e7, 2e7, 5e7, 1e8, 5e8, 1e9];
+  const PRESETS = [1e6, 5e6, 1e7, 2e7, 5e7, 1e8, 1e9];
   const BUNDLES = [1, 10, 100];
+  const CURRENT_LEVELS = observed.current.map(row => row[0]);
+  const statGains = observed.current.map(([, value, next]) => Number((next - value).toFixed(6)));
+  const DEFAULTS = observed.referenceLevels.map((level, i) => ({
+    level, ...statAtLevel(i, level),
+    costs: BUNDLES.map(n => observed.prices.find(([stat, at, count]) => stat === i && at === level && count === n)[3])
+  }));
   const SEARCH_STEPS = 20;
   const SEARCH_WIDTH = 14;
   const MAX_GREEDY_STEPS = 2500;
@@ -162,8 +162,25 @@
     const deltaBetween = (a, b) => (b[1] - a[1]) / (b[0] - a[0]);
     const hasMeasuredSlope = single.length > 1;
     const leftSlope = hasMeasuredSlope ? deltaBetween(first, single[1]) : startSlope;
-    const rightSlope = hasMeasuredSlope ? deltaBetween(single.at(-2), last) : endSlope;
-    const breakpoint = hasMeasuredSlope ? last[0] : Math.max(last[0], defaultStat.level + 10);
+    const recentSlope = hasMeasuredSlope ? deltaBetween(single.at(-2), last) : startSlope;
+    // Direct x1 observations win near the current level. If they cover only
+    // the first part of the reference batch, keep the x100 anchor for the tail.
+    const cut = defaultStat.level + 10;
+    const nearby = hasMeasuredSlope && last[0] > defaultStat.level && last[0] <= cut;
+    let firstTen = 0;
+    if (nearby) {
+      for (let at = defaultStat.level; at < cut; at++) {
+        const [left, right] = neighboring(single, at);
+        firstTen += right ? left[1] + (at - left[0]) * deltaBetween(left, right)
+          : last[1] + (at - last[0]) * recentSlope;
+      }
+    }
+    const tailStart = last[1] + (cut - last[0]) * recentSlope;
+    const inferredTail = (hundred - firstTen - 90 * tailStart) / 4005;
+    const useTail = nearby && inferredTail >= 0;
+    const rightSlope = useTail ? inferredTail : hasMeasuredSlope ? recentSlope : endSlope;
+    const breakpoint = !hasMeasuredSlope || useTail ? Math.max(last[0], cut) : last[0];
+    const localSlope = hasMeasuredSlope ? recentSlope : startSlope;
 
     function reference(at, n) {
       const [left, right] = neighboring(byBundle.get(n) || [], at);
@@ -186,8 +203,8 @@
     function projection(at, count) {
       const before = Math.max(0, Math.min(count, breakpoint - at));
       const afterStart = at + before;
-      const tailAnchor = [breakpoint, last[1] + (breakpoint - last[0]) * startSlope];
-      return linear(at, before, last, startSlope) + linear(afterStart, count - before, tailAnchor, rightSlope);
+      const tailAnchor = [breakpoint, last[1] + (breakpoint - last[0]) * localSlope];
+      return linear(at, before, last, localSlope) + linear(afterStart, count - before, tailAnchor, rightSlope);
     }
 
     function rawRange(start, count) {
@@ -231,10 +248,11 @@
 
   // Infer the level-zero value from the screenshot anchor and the button increment.
   function statAtLevel(i, level) {
-    const stat = DEFAULTS[i];
+    const stat = observed.current[i];
     if (!stat || !Number.isSafeInteger(level) || level < 0 || level > MAX_GOLD) return { value: NaN, gain: NaN };
-    const value = stat.value + (level - stat.level) * stat.gain;
-    return { value: i === 2 ? Math.min(100, Number(value.toFixed(6))) : value, gain: stat.gain };
+    const gain = statGains[i];
+    const value = Number((stat[1] + (level - stat[0]) * gain).toFixed(6));
+    return { value: i === 2 ? Math.min(100, value) : value, gain };
   }
 
   function prepare(stats, cap = 100, strategy = 'balanced', observations = null) {
@@ -465,6 +483,6 @@
     return { stats, wallet: wallet - used };
   }
 
-  return { UNITS, STATS, STRATEGIES, DEFAULTS, PRESETS, BUNDLES, parseGold, goldParts, parseNumber, priceModel, mergeObservations, calibratedModel,
+  return { UNITS, STATS, STRATEGIES, DEFAULTS, CURRENT_LEVELS, PRESETS, BUNDLES, parseGold, goldParts, parseNumber, priceModel, mergeObservations, calibratedModel,
     statAtLevel, prepare, measure, rank, plan, plans, stageBudgets, savingAdvice, buttons, applyCompleted };
 });
