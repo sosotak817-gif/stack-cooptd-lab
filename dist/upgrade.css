@@ -135,3 +135,7 @@ html.lab-dark body.upgrade-page .up-wrap :is(input:not([type=checkbox]),select,t
 .up-observation-rows { display:grid; gap:4px; margin:6px 0; padding:0; list-style:none; }
 .up-observation-rows li { display:flex; justify-content:space-between; align-items:center; gap:6px; }
 #up-observation-status { color:var(--up-accent); }
+
+.upgrade-page #up-gold-fields { grid-template-columns:minmax(0,360px); }
+.upgrade-page .up-level-input { display:flex; align-items:center; gap:4px; color:#f6e6ed; font-size:12px; font-weight:750; }
+.upgrade-page .up-wrap .up-level-input input { width:min(86px,100%); padding:4px 7px; min-height:30px; font-weight:780; }

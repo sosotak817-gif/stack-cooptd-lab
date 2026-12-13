@@ -42,21 +42,25 @@ async function main() {
     await homeLink.click();
     await page.waitForURL('**/upgrade/');
     await page.locator('#up-results h2').first().waitFor();
-    assert.match(await page.locator('#up-quick').innerText(), /1.1M/);
+    assert.match(await page.locator('#up-quick').innerText(), /89.3K/);
     const menuLink = page.locator('.lab-sidebar a[aria-current="page"]');
     assert.equal(await menuLink.getAttribute('href'), '/upgrade/');
     assert.match(await menuLink.innerText(), /\(베타\)/);
     assert.equal(await menuLink.locator('img').getAttribute('src'), '/assets/alkongi/mascot.png');
-    assert.equal(await page.locator('.up-steps > details').count(), 5);
+    assert.equal(await page.locator('#up-goal,#up-division,#up-custom').count(), 0);
+    assert.equal(await page.locator('#up-stats input').count(), 4);
+    assert.match(await page.locator('#up-preview-0').innerText(), /10,710[\s\S]*44.2K 관측/);
+    assert.match(await page.locator('#up-preview-1').innerText(), /51,000[\s\S]*36.8K 관측/);
     assert.equal(await page.locator('.up-game-stat img').count(), 8);
     assert.equal(await page.locator('#up-preview-buttons [aria-pressed=true]').innerText(), '×1');
+    await page.locator('#up-0-level').fill('1060');
     await page.getByRole('button', { name: '×100', exact: true }).click();
     assert.match(await page.locator('#up-preview-0').innerText(), /11,700/);
     assert.match(await page.locator('#up-preview-0').innerText(), /5.1M/);
-    assert.match(await page.locator('#up-quick').innerText(), /1.1M/);
+    await page.waitForFunction(() => document.querySelector('#up-quick').textContent.includes('89.3K'));
+    assert.match(await page.locator('#up-quick').innerText(), /89.3K/);
     await page.getByRole('button', { name: '×10', exact: true }).click();
     assert.match(await page.locator('#up-preview-2').innerText(), /69%/);
-    await page.locator('.up-stat-edit > summary').first().click();
     assert.ok(await page.locator('#up-0-level').isVisible());
 
 
@@ -72,7 +76,6 @@ async function main() {
     await page.locator('#up-cost-title').click();
     await page.locator('#up-observation-editor > summary').click();
     await page.getByRole('button', { name: '×1', exact: true }).click();
-    await page.locator('.up-stat-edit > summary').nth(1).click();
     await page.locator('#up-1-level').fill('990');
     assert.match(await page.locator('#up-preview-1').innerText(), /35.753K 보정/);
     await page.locator('#up-observation-level').fill('990');
@@ -92,23 +95,18 @@ async function main() {
     await page.locator('#up-calibration').check();
 
     await fit(320);
-    await page.locator('#up-goal').evaluate(input => {
+    await page.locator('#up-wallet').evaluate(input => {
       const clip = new DataTransfer();
       clip.setData('text/plain', '12.5M');
       input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clip, bubbles: true, cancelable: true }));
     });
-    assert.equal(await page.locator('#up-goal').inputValue(), '12.5');
-    assert.equal(await page.locator('#up-goal-unit').inputValue(), 'M');
+    assert.equal(await page.locator('#up-wallet').inputValue(), '12.5');
+    assert.equal(await page.locator('#up-wallet-unit').inputValue(), 'M');
     await page.getByRole('button', { name: '계산하기' }).click();
     await page.reload();
-    assert.equal(await page.locator('#up-goal').inputValue(), '12.5');
-    await page.locator('#up-division').selectOption('custom');
-    await page.locator('#up-custom').fill('1M; 2M; 5M');
-    await page.getByRole('button', { name: '계산하기' }).click();
-    assert.equal(await page.locator('.up-steps > details').count(), 4);
-    await page.locator('.up-steps > details > summary').first().click();
-    await page.locator('details[data-plan-order="0"] > summary').click();
-    assert.match(await page.locator('details[data-plan-order="0"]').innerText(), /강화 순서/);
+    assert.equal(await page.locator('#up-wallet').inputValue(), '12.5');
+    assert.match(await page.locator('#up-quick').innerText(), /12.5M/);
+    assert.equal(await page.locator('.up-steps, [data-plan-order="full"]').count(), 0);
     await page.locator('#up-cap').fill('200');
     await page.getByRole('button', { name: '계산하기' }).click();
     assert.match(await page.locator('#up-status').innerText(), /확률 상한/);
@@ -127,10 +125,10 @@ async function main() {
     await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: text => { window.upCopied = text; return Promise.resolve(); } } }));
     await page.reload();
     await page.locator('button[data-copy="plan"]').click();
-    assert.match(await page.evaluate(() => window.upCopied), /\[단계별\]/);
+    assert.match(await page.evaluate(() => window.upCopied), /\[보유 골드 강화 순서\]/);
     assert.deepEqual(errors, []);
     assert.deepEqual(missing, []);
-    console.log('upgrade browser: navigation, desktop/mobile widths, paste, restore, stages, apply and copy OK');
+    console.log('upgrade browser: navigation, desktop/mobile widths, paste, restore, level-derived stats, wallet-only plans, apply and copy OK');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

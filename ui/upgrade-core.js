@@ -229,6 +229,14 @@
       firstLevel: first[0], lastLevel: last[0] };
   }
 
+  // Infer the level-zero value from the screenshot anchor and the button increment.
+  function statAtLevel(i, level) {
+    const stat = DEFAULTS[i];
+    if (!stat || !Number.isSafeInteger(level) || level < 0 || level > MAX_GOLD) return { value: NaN, gain: NaN };
+    const value = stat.value + (level - stat.level) * stat.gain;
+    return { value: i === 2 ? Math.min(100, Number(value.toFixed(6))) : value, gain: stat.gain };
+  }
+
   function prepare(stats, cap = 100, strategy = 'balanced', observations = null) {
     if (!Number.isFinite(cap) || cap <= 0 || cap > 100) throw Error('치명타 확률 상한은 0% 초과, 100% 이하여야 합니다.');
     if (!Object.hasOwn(STRATEGIES, strategy)) throw Error('강화 전략을 선택해 주세요.');
@@ -239,8 +247,8 @@
       if (!Number.isSafeInteger(level) || level < 0 || level > MAX_GOLD ||
           !Number.isFinite(value) || value < 0 || value > 1e24 || (!value && i !== 2) ||
           !Number.isFinite(gain) || gain <= 0 || gain > 1e12 ||
-          (i === 2 && value > 100) || (i === 3 && value < 100)) {
-        throw Error(STATS[i] + ': 현재 레벨·수치·증가량을 확인해 주세요. 치명타 피해는 100% 이상입니다.');
+          (i === 2 && value > 100)) {
+        throw Error(STATS[i] + ': 현재 레벨·수치·증가량을 확인해 주세요.');
       }
       let model;
       try { model = rows ? calibratedModel(i, level, rows) : priceModel(stat.costs); }
@@ -429,13 +437,14 @@
       count = stage.counts;
       return { ...stage, budget, increase, stepUsed };
     });
-    const best = rank(cfg, [0, 0, 0, 0]).find(x => x.logGain > 0);
-    let saving = best && best.cost > wallet ? { ...best, needed: best.cost - wallet, from: 'current' } : null;
-    if (!saving) {
-      const next = rank(cfg, now.counts).find(x => x.logGain > 0);
-      if (next && next.cost > now.available) saving = { ...next, needed: next.cost - now.available, from: 'after' };
-    }
-    return { now, full, stages, staged: stages.at(-1), saving };
+    return { now, full, stages, staged: stages.at(-1), saving: savingAdvice(cfg, wallet, now) };
+  }
+
+  function savingAdvice(cfg, wallet, now) {
+    const best = rank(cfg, [0, 0, 0, 0]).find(x => x.logGain > 0 && Number.isFinite(x.cost));
+    if (best && best.cost > wallet) return { ...best, needed: best.cost - wallet, from: 'current' };
+    const next = rank(cfg, now.counts).find(x => x.logGain > 0 && Number.isFinite(x.cost));
+    return next && next.cost > now.available ? { ...next, needed: next.cost - now.available, from: 'after' } : null;
   }
 
   function buttons(n) {
@@ -457,5 +466,5 @@
   }
 
   return { UNITS, STATS, STRATEGIES, DEFAULTS, PRESETS, BUNDLES, parseGold, goldParts, parseNumber, priceModel, mergeObservations, calibratedModel,
-    prepare, measure, rank, plan, plans, stageBudgets, buttons, applyCompleted };
+    statAtLevel, prepare, measure, rank, plan, plans, stageBudgets, savingAdvice, buttons, applyCompleted };
 });
