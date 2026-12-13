@@ -2,6 +2,8 @@
   'use strict';
   const U = window.StackUpgrade;
   const store = window.StackUpgradeStore;
+  const observations = window.StackUpgradeObservations;
+  let extraObservations = [], pricesAuto = true;
   const $ = id => document.getElementById(id);
   const form = $('up-form'), results = $('up-results'), status = $('up-status');
   const options = Object.keys(U.UNITS).map(unit => '<option value="' + unit + '">' + (unit || '기본') + '</option>').join('');
@@ -48,6 +50,9 @@
     + U.BUNDLES.map(n => goldInput('up-' + i + '-cost-' + n, n + '회 비용')).join('')
     + '<p class="up-warn" id="up-est-' + i + '" hidden>완료한 강화로 갱신된 예상값 · 실제 게임 비용으로 수정 가능</p></section>').join('');
 
+  $('up-observation-stat').innerHTML = U.STATS.map((name, i) => '<option value="' + i + '">' + name + '</option>').join('');
+  $('up-observation-stat').value = 1;
+  $('up-observation-money').innerHTML = goldInput('up-observation-price', '사진 속 표시 가격');
   const moneyFields = ['up-wallet', 'up-goal', ...U.STATS.flatMap((_, i) => U.BUNDLES.map(n => 'up-' + i + '-cost-' + n))];
   const fields = [...moneyFields.flatMap(id => [id, id + '-unit']),
     ...U.STATS.flatMap((_, i) => ['level', 'value', 'gain'].map(key => 'up-' + i + '-' + key)),
@@ -78,10 +83,21 @@
     $('up-cap').value = 100;
     $('up-division').value = 5;
     $('up-custom').value = '';
+    pricesAuto = true;
+    $('up-calibration').checked = true;
   }
   reset();
   const saved = store.load();
   if (saved) {
+    pricesAuto = saved.pricesAuto !== false;
+    $('up-calibration').checked = pricesAuto;
+    if (Array.isArray(saved.extraObservations)) {
+      try {
+        const candidate = saved.extraObservations.slice(0, 150);
+        U.mergeObservations(observations, candidate);
+        extraObservations = candidate;
+      } catch { /* A malformed optional price log never blocks the calculator. */ }
+    }
     for (const id of fields) {
       const field = $(id), savedValue = saved.fields?.[id];
       if (typeof savedValue !== 'string' || savedValue.length > 500) continue;
@@ -91,11 +107,13 @@
   }
 
   function snapshot() {
-    return { fields: Object.fromEntries(fields.map(id => [id, $(id).value])), estimates: estimates.map(x => x.slice()) };
+    return { fields: Object.fromEntries(fields.map(id => [id, $(id).value])), estimates: estimates.map(x => x.slice()),
+      pricesAuto, extraObservations: extraObservations.map(row => row.slice()) };
   }
 
   function parseMoney(id) { return U.parseGold($(id).value, $(id + '-unit').value); }
   function renderPreview() {
+    const rows = pricesAuto ? U.mergeObservations(observations, extraObservations) : null;
     $('up-preview-buttons').querySelectorAll('button').forEach(btn => {
       btn.setAttribute('aria-pressed', String(Number(btn.dataset.preview) === previewCount));
     });
@@ -104,8 +122,12 @@
       const level = U.parseNumber($('up-' + i + '-level').value);
       const from = U.parseNumber($('up-' + i + '-value').value);
       const gain = U.parseNumber($('up-' + i + '-gain').value);
-      const cost = parseMoney('up-' + i + '-cost-' + previewCount);
-      const estimated = estimates[i][U.BUNDLES.indexOf(previewCount)];
+      const validLevel = Number.isSafeInteger(level) && level >= 0 && level <= 1e15;
+      const model = rows && validLevel ? U.calibratedModel(i, level, rows) : null;
+      const ref = model?.reference(level, previewCount);
+      const cost = model ? (ref?.gold ?? model.total(previewCount)) : rows ? NaN : parseMoney('up-' + i + '-cost-' + previewCount);
+      const costLabel = model ? (ref?.mode === 'observed' ? ' 관측' : ref?.mode === 'interpolated' ? ' 보정' : ' 예상')
+        : estimates[i][U.BUNDLES.indexOf(previewCount)] ? ' 예상' : '';
       const suffix = i > 1 ? '%' : '';
       let count = previewCount;
       if (i === 2 && Number.isFinite(cap) && gain > 0) {
@@ -119,7 +141,7 @@
       $('up-preview-' + i).innerHTML = '<p class="up-stat-values"><span>' + (Number.isFinite(from) ? number.format(from) + suffix : '—')
         + '</span><span aria-label="에서">▸</span><strong>' + (Number.isFinite(to) ? number.format(to) + suffix : '—')
         + '</strong></p><p class="up-cost-chip">' + icon('gold', 'up-coin')
-        + (capped ? (count ? '상한으로 ' + count + '회까지만 유효' : '확률 상한 도달') : Number.isFinite(cost) ? gold(cost) + (estimated ? ' 예상' : '') : '비용 미입력')
+        + (capped ? (count ? '상한으로 ' + count + '회까지만 유효' : '확률 상한 도달') : Number.isFinite(cost) ? gold(cost) + costLabel : '비용 미입력')
         + '</p>';
     }
   }
@@ -127,6 +149,10 @@
   function refreshInputs() {
     $('up-custom-wrap').hidden = $('up-division').value !== 'custom';
     renderPreview();
+    $('up-costs').hidden = pricesAuto;
+    $('up-price-guide').textContent = pricesAuto
+      ? '×1 관측값이 둘 이상이면 사이를 선형으로 연결합니다. 관측이 부족하면 기준 ×1·×10·×100 합계로 구간별 증가폭을 유추합니다. 예산은 ×1 가격을 합산하며, 버튼별 표시 가격과는 조금 다를 수 있습니다.'
+      : '현재 레벨에 해당하는 1회·10회·100회 가격을 직접 입력하세요. 예: 1.1M, 257K. 기존 수동 모델로 계산합니다.';
     $('up-strategy-note').textContent = notes[$('up-strategy').value];
     estimates.forEach((flags, i) => { $('up-est-' + i).hidden = !flags.some(Boolean); });
   }
@@ -173,6 +199,8 @@
   }
 
   form.addEventListener('input', event => {
+    if (event.target.id.startsWith('up-observation-')) return;
+    if (event.target.id === 'up-calibration') pricesAuto = event.target.checked;
     setEstimate(event.target.id);
     queue();
   });
@@ -183,6 +211,19 @@
   form.addEventListener('click', event => {
     const btn = event.target.closest('button');
     if (!btn || btn.type === 'submit') return;
+    if (btn.id === 'up-add-observation') { updateObservation(); return; }
+    if (btn.dataset.removeObservation !== undefined) {
+      const index = Number(btn.dataset.removeObservation);
+      const kept = extraObservations.filter((_, i) => i !== index);
+      try {
+        U.mergeObservations(observations, kept);
+        extraObservations = kept;
+        $('up-observation-status').textContent = '내 기록을 지웠습니다.';
+        redrawObservations();
+        calculate(false);
+      } catch (e) { $('up-observation-status').textContent = e.message; }
+      return;
+    }
     if (btn.dataset.preview) { previewCount = Number(btn.dataset.preview); renderPreview(); return; }
     if (btn.id === 'up-reset') { previewCount = 1; reset(); }
     else if (btn.id === 'up-wallet-to-goal') {
@@ -214,7 +255,8 @@
         costs: U.BUNDLES.map(n => parseMoney('up-' + i + '-cost-' + n)),
         estimated: estimates[i].slice()
       }));
-      const cfg = U.prepare(stats, U.parseNumber($('up-cap').value), $('up-strategy').value);
+      const cfg = U.prepare(stats, U.parseNumber($('up-cap').value), $('up-strategy').value,
+        pricesAuto ? U.mergeObservations(observations, extraObservations) : null);
       const wallet = parseMoney('up-wallet'), goal = parseMoney('up-goal'), mode = $('up-division').value;
       if (!Number.isFinite(wallet) || !Number.isFinite(goal)) throw Error('보유 골드와 목표 예산을 확인해 주세요. 1.1M이나 257K처럼 입력할 수 있습니다.');
       const custom = mode === 'custom' ? $('up-custom').value.split(/[;\n]+/).map(text => text.trim()).filter(Boolean).map(text => U.parseGold(text)) : [];
@@ -259,11 +301,51 @@
     return '<details data-plan-order="' + (checked ? 'now' : order) + '"><summary>' + title + '</summary><div></div></details>';
   }
 
+  function redrawObservations() {
+    const stat = Number($('up-observation-stat').value);
+    const n = Number($('up-observation-bundle').value);
+    const rows = U.mergeObservations(observations, extraObservations).filter(row => row[0] === stat && row[2] === n);
+    $('up-observation-list').innerHTML = rows.length ? '<ul class="up-observation-rows">' + rows.map(row => {
+      const index = extraObservations.findIndex(r => r[0] === row[0] && r[1] === row[1] && r[2] === row[2]);
+      return '<li><span>Lv. ' + number.format(row[1]) + ' · ' + gold(row[3]) + ' ' + (index >= 0 ? '(내 기록)' : '(기본 사진)') + '</span>'
+        + (index >= 0 ? '<button type="button" data-remove-observation="' + index + '" aria-label="Lv. ' + row[1] + ' 기록 삭제">삭제</button>' : '') + '</li>';
+    }).join('') + '</ul>' : '<p class="up-muted">이 조합의 관측값이 없습니다.</p>';
+  }
+
+  function updateObservation() {
+    const stat = Number($('up-observation-stat').value);
+    const level = U.parseNumber($('up-observation-level').value);
+    const n = Number($('up-observation-bundle').value);
+    normalizeMoney('up-observation-price');
+    const cost = parseMoney('up-observation-price');
+    const rows = extraObservations.filter(row => row[0] !== stat || row[1] !== level || row[2] !== n);
+    try {
+      if (rows.length >= 150) throw Error('개인 관측값은 150개까지 저장할 수 있습니다.');
+      rows.push([stat, level, n, cost]);
+      U.mergeObservations(observations, rows);
+      extraObservations = rows;
+      $('up-observation-status').textContent = '관측값을 저장했습니다.';
+      redrawObservations();
+      calculate(false);
+    } catch (e) {
+      $('up-observation-status').textContent = e.message;
+    }
+  }
+
+  for (const id of ['up-observation-stat', 'up-observation-bundle']) $(id).addEventListener('change', redrawObservations);
+  redrawObservations();
+
   function costAudit() {
     return '<details><summary>비용 모델 검증: 1회 · 10회 · 100회</summary><div class="up-grid">' + active.cfg.items.map(({ model, estimated }, i) =>
-      '<section class="up-tile up-s' + i + '"><h3>' + U.STATS[i] + '</h3><p>' + (model.split ? '1~10회 / 11회 이후' : '단일 지수') + ' · 레벨당 '
-      + model.rates.map(x => pct(Math.expm1(x))).join(' / ') + '</p>'
-      + model.samples.map(({ n, observed, estimate, error }, j) => '<p>' + n + '회 ' + (estimated?.[j] ? '이전 추정 ' : '입력 ') + gold(observed) + '<br>예측 ' + gold(estimate) + ' (' + pct(error) + ')</p>').join('')
+      '<section class="up-tile up-s' + i + '"><h3>' + U.STATS[i] + '</h3>'
+      + (model.calibrated
+        ? '<p>×1 관측 ' + (model.firstLevel === model.lastLevel ? 'Lv. ' + model.firstLevel : 'Lv. ' + model.firstLevel + '–' + model.lastLevel)
+          + '<br>×10 / ×100에서 유추한 증가폭: ' + number.format(model.slope10) + ' / ' + number.format(model.slope100) + '골드/레벨</p>'
+        : '<p>' + (model.split ? '1~10회 / 11회 이후' : '단일 지수') + ' · 레벨당 ' + model.rates.map(x => pct(Math.expm1(x))).join(' / ') + '</p>')
+      + model.samples.map(({ n, observed, estimate, error, referenceMode }, j) =>
+        '<p>' + n + '회 ' + (observed === undefined ? '비교 관측 없음' :
+          (model.calibrated ? (referenceMode === 'observed' ? '사진 표시 ' : '사진 선형 보정 ') : estimated?.[j] ? '이전 추정 ' : '입력 ') + gold(observed))
+        + '<br>예산 계산 ' + gold(estimate) + (error === null ? '' : ' (' + pct(error) + ')') + '</p>').join('')
       + (model.inconsistent ? '<p class="up-warn">입력값이 일관된 상승 비용과 맞지 않아 근사했습니다. 게임 수치를 다시 확인해 주세요.</p>' : '') + '</section>').join('') + '</div></details>';
   }
 

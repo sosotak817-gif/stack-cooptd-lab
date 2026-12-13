@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="ko">
-<head><script src="/site-themes.js?v=5ec317452a00e022"></script><link rel="stylesheet" href="/gem-info.css?v=5ec317452a00e022"><script src="/gem-info.js?v=5ec317452a00e022" defer></script><link rel="stylesheet" href="/workspace-shell.css?v=5ec317452a00e022"><script src="/dealer-conditions.js?v=5ec317452a00e022" defer></script><script src="/dealer-tools.js?v=5ec317452a00e022" defer></script><script src="/dealer-recommendations.js?v=5ec317452a00e022" defer></script><script src="/shared-calculation-version.js?v=5ec317452a00e022" defer></script><script src="/shared-results.js?v=5ec317452a00e022" defer></script><script src="/compute-pool.js?v=5ec317452a00e022" defer></script><script src="/workspace-shell.js?v=5ec317452a00e022" defer></script>
+<head><script src="/site-themes.js?v=122c26713244cb96"></script><link rel="stylesheet" href="/gem-info.css?v=122c26713244cb96"><script src="/gem-info.js?v=122c26713244cb96" defer></script><link rel="stylesheet" href="/workspace-shell.css?v=122c26713244cb96"><script src="/dealer-conditions.js?v=122c26713244cb96" defer></script><script src="/dealer-tools.js?v=122c26713244cb96" defer></script><script src="/dealer-recommendations.js?v=122c26713244cb96" defer></script><script src="/shared-calculation-version.js?v=122c26713244cb96" defer></script><script src="/shared-results.js?v=122c26713244cb96" defer></script><script src="/compute-pool.js?v=122c26713244cb96" defer></script><script src="/workspace-shell.js?v=122c26713244cb96" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="공격력·체력·치명타를 비교해 보유 골드와 목표 예산에 맞는 캐릭터 강화 순서를 찾으세요.">
   <title>알콩이 키우기 계산기 | 스택 연구소</title>
   <link rel="icon" href="/logo.svg">
-  <link rel="stylesheet" href="/upgrade.css?v=5ec317452a00e022">
-  <script src="/upgrade-core.js?v=5ec317452a00e022" defer></script>
-  <script src="/upgrade-store.js?v=5ec317452a00e022" defer></script>
-  <script src="/upgrade-page.js?v=5ec317452a00e022" defer></script>
-<link rel="stylesheet" href="/design-system.css?v=5ec317452a00e022"><script src="/feature-access.js?v=5ec317452a00e022" defer></script><script src="/design-shell.js?v=5ec317452a00e022" defer></script><link rel="stylesheet" href="/research-focus.css?v=5ec317452a00e022"><script src="/research-bridge.js?v=5ec317452a00e022" defer></script><link rel="stylesheet" href="/site-themes.css?v=5ec317452a00e022"></head>
+  <link rel="stylesheet" href="/upgrade.css?v=122c26713244cb96">
+  <script src="/upgrade-core.js?v=122c26713244cb96" defer></script>
+  <script src="/upgrade-store.js?v=122c26713244cb96" defer></script>
+  <script src="/upgrade-observations.js?v=122c26713244cb96" defer></script>
+  <script src="/upgrade-page.js?v=122c26713244cb96" defer></script>
+<link rel="stylesheet" href="/design-system.css?v=122c26713244cb96"><script src="/feature-access.js?v=122c26713244cb96" defer></script><script src="/design-shell.js?v=122c26713244cb96" defer></script><link rel="stylesheet" href="/research-focus.css?v=122c26713244cb96"><script src="/research-bridge.js?v=122c26713244cb96" defer></script><link rel="stylesheet" href="/site-themes.css?v=122c26713244cb96"></head>
 <body class="upgrade-page">
 <main class="up-wrap">
   <header class="up-hero">
@@ -46,8 +47,22 @@
     <section class="up-card" aria-labelledby="up-cost-title">
       <details id="up-cost-details">
         <summary id="up-cost-title">강화 비용 입력 <span>1회 · 10회 · 100회</span></summary>
-        <p class="up-muted">게임에 표시된 누적 비용을 입력하세요. 예: 1.1M, 257K는 숫자 칸에 통째로 붙여넣을 수 있습니다.</p>
+        <label class="up-calibration-toggle"><input id="up-calibration" type="checkbox" checked> 사진 관측값으로 레벨별 가격 자동 보정</label>
+        <p id="up-price-guide" class="up-muted"></p>
         <div id="up-costs" class="up-grid"></div>
+        <details id="up-observation-editor">
+          <summary>사진에서 확인한 가격 추가</summary>
+          <p class="up-muted">게임의 현재 레벨과 선택한 버튼의 가격을 입력하세요. 추가 기록은 이 브라우저에 저장됩니다.</p>
+          <div class="up-grid">
+            <label class="up-field">스탯<select id="up-observation-stat"></select></label>
+            <label class="up-field">사진 속 현재 레벨<input id="up-observation-level" inputmode="numeric" maxlength="16"></label>
+            <label class="up-field">강화 버튼<select id="up-observation-bundle"><option value="1">×1</option><option value="10">×10</option><option value="100">×100</option></select></label>
+            <div id="up-observation-money"></div>
+          </div>
+          <div class="up-actions"><button type="button" id="up-add-observation">관측값 추가·갱신</button></div>
+          <p id="up-observation-status" role="status"></p>
+          <div id="up-observation-list"></div>
+        </details>
       </details>
     </section>
     <section class="up-card" aria-labelledby="up-plan-title">

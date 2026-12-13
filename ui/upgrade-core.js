@@ -108,10 +108,132 @@
     return { total, rawRange, samples, rates: split ? [early, late] : [single], split, inconsistent };
   }
 
-  function prepare(stats, cap = 100, strategy = 'balanced') {
+  function mergeObservations(base, additions = []) {
+    const rows = new Map();
+    for (const row of [...base, ...additions]) {
+      if (!Array.isArray(row) || row.length !== 4) throw Error('관측 가격 형식을 확인해 주세요.');
+      const [stat, level, count, gold] = row;
+      if (!Number.isInteger(stat) || stat < 0 || stat >= STATS.length ||
+          !Number.isSafeInteger(level) || level < 0 || level > MAX_GOLD ||
+          !BUNDLES.includes(count) || !Number.isSafeInteger(gold) || gold < count || gold > MAX_GOLD) {
+        throw Error('스탯, 레벨, 버튼 횟수와 양의 골드 가격을 확인해 주세요.');
+      }
+      rows.set([stat, level, count].join(':'), row.slice());
+    }
+    const result = [...rows.values()].sort((a, b) => a[0] - b[0] || a[2] - b[2] || a[1] - b[1]);
+    for (let i = 1; i < result.length; i++) {
+      const [stat,, count, gold] = result[i];
+      const [prevStat,, prevCount, prevGold] = result[i - 1];
+      if (stat === prevStat && count === prevCount && gold < prevGold) {
+        throw Error(STATS[stat] + ' ×' + count + ': 높은 레벨의 가격이 더 낮습니다. 같은 스탯과 버튼의 화면인지 확인해 주세요.');
+      }
+    }
+    return result;
+  }
+
+  function neighboring(rows, level) {
+    let low = 0, high = rows.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (rows[mid][0] <= level) low = mid + 1;
+      else high = mid;
+    }
+    return [rows[low - 1], rows[low]];
+  }
+
+  function calibratedModel(stat, level, observations) {
+    const defaultStat = DEFAULTS[stat];
+    const byBundle = new Map(BUNDLES.map(n => [n, []]));
+    for (const [i, at, n, cost] of observations) if (i === stat) byBundle.get(n).push([at, cost]);
+    const single = byBundle.get(1);
+    // The known per-click cost is the anchor. x10/x100 are separate measured
+    // totals, not fictitious single-click observations or undisclosed discounts.
+    if (!single.length) throw Error(STATS[stat] + ': ×1 기준 가격이 필요합니다.');
+    const first = single[0], last = single.at(-1);
+    const atDefault = n => byBundle.get(n).find(([at]) => at === defaultStat.level)?.[1] ?? defaultStat.costs[BUNDLES.indexOf(n)];
+    const base = atDefault(1), ten = atDefault(10), hundred = atDefault(100);
+    const averageSlope = (n, total) => 2 * (total - n * base) / (n * (n - 1));
+    const slope10 = averageSlope(10, ten), slope100 = averageSlope(100, hundred);
+    const edge = base + Math.max(0, slope10) * 10;
+    const tailSlope = 2 * (hundred - ten - 90 * edge) / (90 * 89);
+    const split = slope10 >= 0 && tailSlope >= 0;
+    const startSlope = split ? slope10 : Math.max(0, slope100);
+    const endSlope = split ? tailSlope : startSlope;
+    const deltaBetween = (a, b) => (b[1] - a[1]) / (b[0] - a[0]);
+    const hasMeasuredSlope = single.length > 1;
+    const leftSlope = hasMeasuredSlope ? deltaBetween(first, single[1]) : startSlope;
+    const rightSlope = hasMeasuredSlope ? deltaBetween(single.at(-2), last) : endSlope;
+    const breakpoint = hasMeasuredSlope ? last[0] : Math.max(last[0], defaultStat.level + 10);
+
+    function reference(at, n) {
+      const [left, right] = neighboring(byBundle.get(n) || [], at);
+      if (left?.[0] === at) return { gold: left[1], mode: 'observed' };
+      if (left && right) {
+        return { gold: Math.round(left[1] + (right[1] - left[1]) * ((at - left[0]) / (right[0] - left[0]))), mode: 'interpolated' };
+      }
+      return null;
+    }
+
+    function linear(at, count, anchor, slope) {
+      if (!count) return 0;
+      const start = anchor[1] + (at - anchor[0]) * slope;
+      if (slope <= 0) return Math.max(1, start) * count;
+      const atMinimum = Math.max(0, Math.min(count, Math.ceil((1 - start) / slope)));
+      const fitCount = count - atMinimum;
+      return atMinimum + fitCount * (start + slope * atMinimum) + slope * fitCount * (fitCount - 1) / 2;
+    }
+
+    function projection(at, count) {
+      const before = Math.max(0, Math.min(count, breakpoint - at));
+      const afterStart = at + before;
+      const tailAnchor = [breakpoint, last[1] + (breakpoint - last[0]) * startSlope];
+      return linear(at, before, last, startSlope) + linear(afterStart, count - before, tailAnchor, rightSlope);
+    }
+
+    function rawRange(start, count) {
+      let at = level + start, remaining = count, cost = 0;
+      while (remaining > 0) {
+        if (at < first[0]) {
+          const span = Math.min(remaining, first[0] - at);
+          cost += linear(at, span, first, leftSlope);
+          at += span;
+          remaining -= span;
+        } else if (at >= last[0]) {
+          return cost + projection(at, remaining);
+        } else {
+          const [left, right] = neighboring(single, at);
+          const span = Math.min(remaining, right[0] - at);
+          const delta = (right[1] - left[1]) / (right[0] - left[0]);
+          cost += span * (left[1] + delta * (at - left[0])) + delta * span * (span - 1) / 2;
+          at += span;
+          remaining -= span;
+        }
+      }
+      return cost;
+    }
+
+    function total(n) {
+      const raw = rawRange(0, n);
+      if (!Number.isFinite(raw) || raw > MAX_GOLD) return Infinity;
+      const nearest = Math.round(raw);
+      return Math.abs(raw - nearest) < 1e-7 ? nearest : Math.ceil(raw);
+    }
+
+    const samples = BUNDLES.map(n => {
+      const ref = reference(level, n);
+      const estimate = rawRange(0, n);
+      return { n, observed: ref?.gold, referenceMode: ref?.mode, estimate,
+        error: ref ? estimate / ref.gold - 1 : null };
+    });
+    return { calibrated: true, total, rawRange, reference, samples, slope10, slope100, leftSlope, rightSlope,
+      firstLevel: first[0], lastLevel: last[0] };
+  }
+
+  function prepare(stats, cap = 100, strategy = 'balanced', observations = null) {
     if (!Number.isFinite(cap) || cap <= 0 || cap > 100) throw Error('치명타 확률 상한은 0% 초과, 100% 이하여야 합니다.');
     if (!Object.hasOwn(STRATEGIES, strategy)) throw Error('강화 전략을 선택해 주세요.');
     if (stats.length !== STATS.length) throw Error('스탯 네 가지를 입력해 주세요.');
+    const rows = observations ? mergeObservations(observations) : null;
     const items = stats.map((stat, i) => {
       const { level, value, gain } = stat;
       if (!Number.isSafeInteger(level) || level < 0 || level > MAX_GOLD ||
@@ -121,7 +243,8 @@
         throw Error(STATS[i] + ': 현재 레벨·수치·증가량을 확인해 주세요. 치명타 피해는 100% 이상입니다.');
       }
       let model;
-      try { model = priceModel(stat.costs); } catch (e) { throw Error(STATS[i] + ': ' + e.message); }
+      try { model = rows ? calibratedModel(i, level, rows) : priceModel(stat.costs); }
+      catch (e) { throw Error(STATS[i] + ': ' + e.message); }
       const enabled = strategy === 'survival' ? i === 1 : strategy === 'attack' ? i !== 1 : strategy === 'critical' ? i !== 2 : true;
       const limit = Math.min(Number.MAX_SAFE_INTEGER - level,
         i === 2 ? Math.max(0, Math.ceil((cap - value) / gain - 1e-10)) : MAX_GOLD);
@@ -333,6 +456,6 @@
     return { stats, wallet: wallet - used };
   }
 
-  return { UNITS, STATS, STRATEGIES, DEFAULTS, PRESETS, BUNDLES, parseGold, goldParts, parseNumber, priceModel,
+  return { UNITS, STATS, STRATEGIES, DEFAULTS, PRESETS, BUNDLES, parseGold, goldParts, parseNumber, priceModel, mergeObservations, calibratedModel,
     prepare, measure, rank, plan, plans, stageBudgets, buttons, applyCompleted };
 });

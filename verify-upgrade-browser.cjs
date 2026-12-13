@@ -70,6 +70,27 @@ async function main() {
     assert.equal(await page.locator('.lab-sidebar a[aria-current="page"]').isVisible(), true);
     await page.keyboard.press('Escape');
     await page.locator('#up-cost-title').click();
+    await page.locator('#up-observation-editor > summary').click();
+    await page.getByRole('button', { name: '×1', exact: true }).click();
+    await page.locator('.up-stat-edit > summary').nth(1).click();
+    await page.locator('#up-1-level').fill('990');
+    assert.match(await page.locator('#up-preview-1').innerText(), /35.753K 보정/);
+    await page.locator('#up-observation-level').fill('990');
+    await page.locator('#up-observation-price').fill('35.5K');
+    await page.getByRole('button', { name: '관측값 추가·갱신' }).click();
+    assert.match(await page.locator('#up-preview-1').innerText(), /35.5K 관측/);
+    await page.reload();
+    assert.match(await page.locator('#up-preview-1').innerText(), /35.5K 관측/);
+    await page.locator('#up-cost-title').click();
+    await page.locator('#up-observation-editor > summary').click();
+    await page.getByRole('button', { name: 'Lv. 990 기록 삭제' }).click();
+    assert.match(await page.locator('#up-preview-1').innerText(), /35.753K 보정/);
+    await page.locator('#up-calibration').uncheck();
+    await page.locator('#up-1-cost-1').fill('36');
+    await page.locator('#up-1-cost-1-unit').selectOption('K');
+    assert.match(await page.locator('#up-preview-1').innerText(), /36K/);
+    await page.locator('#up-calibration').check();
+
     await fit(320);
     await page.locator('#up-goal').evaluate(input => {
       const clip = new DataTransfer();
@@ -100,7 +121,9 @@ async function main() {
     const afterLevels = await page.locator('input[id$="-level"]').evaluateAll(fields => fields.map(x => Number(x.value)));
     assert(afterLevels.some((n, i) => n > beforeLevels[i]));
     assert.match(await page.locator('#up-status').innerText(), /완료한 강화/);
+    await page.locator("#up-calibration").uncheck();
     assert(await page.locator('.up-warn[id^=up-est-]:visible').count() > 0);
+    await page.locator("#up-calibration").check();
     await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: text => { window.upCopied = text; return Promise.resolve(); } } }));
     await page.reload();
     await page.locator('button[data-copy="plan"]').click();

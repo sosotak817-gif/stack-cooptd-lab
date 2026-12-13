@@ -130,3 +130,8 @@ html.lab-dark body.upgrade-page .up-wrap :is(input:not([type=checkbox]),select,t
   .up-stat-level { font-size:11px; }
   .up-rank label img { display:none; }
 }
+
+.up-calibration-toggle { display:flex; align-items:center; gap:9px; margin:10px 0; font-weight:750; }
+.up-observation-rows { display:grid; gap:4px; margin:6px 0; padding:0; list-style:none; }
+.up-observation-rows li { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+#up-observation-status { color:var(--up-accent); }
