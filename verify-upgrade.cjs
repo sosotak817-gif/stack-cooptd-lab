@@ -1,0 +1,95 @@
+'use strict';
+const assert = require('node:assert/strict');
+const U = require('./ui/upgrade-core.js');
+const stat = (value, gain, cost, level = 0) => ({ level, value, gain, costs: [cost, cost * 10, cost * 100] });
+const nearly = (a, b, relative = 1e-8) => assert(Math.abs(a - b) <= Math.max(1, Math.abs(b)) * relative, a + ' ≈ ' + b);
+
+assert.equal(U.parseGold('1.1', 'M'), 1100000);
+assert.equal(U.parseGold('257k'), 257000);
+assert.equal(U.parseGold('1,234.56789', 'B'), 1234567890000);
+assert.equal(U.parseGold('.001K'), 1);
+assert.equal(U.parseGold('1000T'), 1e15);
+for (const invalid of ['', '1e2', '-6', '1MM', '1.001', '1001T', 'Infinity', '1,,2', '1,0M']) assert(Number.isNaN(U.parseGold(invalid)), invalid);
+assert.deepEqual(U.goldParts(' 1.1m '), ['1.1', 'M']);
+assert.deepEqual(U.buttons(127), [1, 2, 7]);
+assert.throws(() => U.prepare(U.DEFAULTS, 110), /상한/);
+assert.throws(() => U.prepare(U.DEFAULTS.map((s,i) => i ? s : { ...s, value: NaN })), /공격력/);
+assert.throws(() => U.stageBudgets(10, 'custom', [4, 11]), /사용자 지정/);
+assert.deepEqual(U.stageBudgets(10, 'custom', [2, 7]), [2, 7, 10]);
+assert.deepEqual(U.stageBudgets(10e6, 5), [2e6,4e6,6e6,8e6,10e6]);
+
+const flat = U.priceModel([7, 70, 700]);
+assert.equal(flat.total(123), 861);
+assert.equal(flat.rawRange(24, 100), 700);
+assert(flat.samples.every(s => s.error === 0));
+const model = U.priceModel(U.DEFAULTS[3].costs);
+assert(model.split);
+for (const s of model.samples) nearly(s.estimate, s.observed);
+const odd = U.priceModel([100, 500, 600]);
+assert(odd.inconsistent);
+assert(odd.samples.some(s => s.error !== 0));
+assert.throws(() => U.priceModel([0, 10, 100]), /강화 비용/);
+for (let i = 1; i < 250; i++) assert(model.total(i + 1) - model.total(i) >= model.total(i) - model.total(i - 1) - 1);
+
+const cfg = U.prepare(U.DEFAULTS);
+const initial = U.measure(cfg, [0,0,0,0]);
+nearly(initial.critical, 10700 * 14.1);
+nearly(initial.average, 10700 * (1 + .67 * 13.1));
+nearly(initial.combat, initial.average * 50000);
+const scenarios = [
+ ['balanced', [true,true,true,true]], ['attack', [true,false,true,true]],
+ ['survival', [false,true,false,false]], ['critical', [true,true,false,true]]
+];
+for (const [strategy, eligible] of scenarios) {
+  const config = U.prepare(U.DEFAULTS, 100, strategy);
+  const all = U.plans(config, 1100000, 1e8, U.stageBudgets(1e8, 10));
+  let prev = [0,0,0,0], spent = 0;
+  for (const p of all.stages) {
+    assert(p.used <= p.budget);
+    assert.equal(p.available, p.budget - p.used);
+    assert.equal(p.stepUsed + spent, p.used);
+    assert(p.score >= p.greedyScore);
+    const run = prev.slice();
+    p.order.forEach(({ i, n }) => { run[i] += n; assert(n > 0); });
+    assert.deepEqual(run, p.counts);
+    assert.deepEqual(p.increase, p.counts.map((n, i) => n - prev[i]));
+    assert.equal(p.used, p.byStat.reduce((a,b) => a+b, 0));
+    assert(p.counts.every((n,i) => eligible[i] || !n));
+    prev = p.counts;
+    spent = p.used;
+  }
+  assert(all.full.used <= 1e8);
+  assert(all.now.used <= 1100000);
+}
+
+const cap = U.prepare([stat(80, 4, 500), stat(10, 20, 500), stat(99.8, .3, 1), stat(200, 5, 500)], 100, 'attack');
+assert.equal(U.plan(cap, 200).counts[2], 1);
+assert.equal(U.plan(cap, 200).metrics.values[2], 100);
+assert.equal(U.measure(cap, [0,0,0,0]).values[2], 99.8);
+assert.deepEqual(U.plan(cfg, 0).counts, [0,0,0,0]);
+assert.deepEqual(U.plan(cfg, 300).counts, [0,0,0,0]);
+assert(U.plans(cfg, 100, 400, [100,400]).saving.needed > 0);
+
+const counterexample = U.prepare([stat(100, 10, 5), stat(100, 15, 8), stat(0, 1, 100), stat(100, 10, 100)]);
+const refined = U.plan(counterexample, 8);
+assert.deepEqual(refined.counts,[0,1,0,0]);
+assert(refined.score > refined.greedyScore);
+const applied = U.applyCompleted(cfg,[1,0,0,0],1100000);
+assert.equal(applied.stats[0].level,1061);
+assert.equal(applied.stats[0].value,10710);
+assert.equal(applied.wallet,1056000);
+assert(applied.stats[0].estimated);
+assert.equal(applied.stats[1].level,980);
+assert.deepEqual(applied.stats[1].costs,U.DEFAULTS[1].costs);
+assert(applied.stats[0].costs.every(Number.isSafeInteger));
+assert.throws(() => U.applyCompleted(cfg,[1,0,0,0],0), /보유 골드/);
+
+const huge = U.prepare([stat(100, 1, 1), stat(100, 1, 1), stat(80, 1, 1), stat(100, 1, 1)]);
+const before = performance.now();
+const large = U.plans(huge, 1e15, 1e15, U.stageBudgets(1e15, 10));
+const elapsed = performance.now() - before;
+assert.equal(large.full.used, 1e15);
+assert.equal(large.staged.used, 1e15);
+assert(large.full.approximate);
+assert(elapsed < 5000, 'bounded search over enormous flat-cost plans: ' + elapsed + 'ms');
+console.log('upgrade: price fitting, budget strategies, bounded search and completed upgrades OK (' + Math.round(elapsed) + 'ms large-budget case)');

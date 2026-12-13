@@ -1,0 +1,338 @@
+/* Independent cost, combat and budget models; no site or game state. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.StackUpgrade = factory();
+})(globalThis, function () {
+  'use strict';
+  const UNITS = { '': 1, K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
+  const MAX_GOLD = 1e15;
+  const STATS = ['공격력', '체력', '치명타 확률', '치명타 피해'];
+  const STRATEGIES = { balanced: '균형형', attack: '공격형', survival: '생존형', critical: '올크리형' };
+  const DEFAULTS = [
+    { level: 1060, value: 10700, gain: 10, costs: [44000, 446900, 5100000] },
+    { level: 980, value: 50000, gain: 50, costs: [34700, 352000, 4000000] },
+    { level: 285, value: 67, gain: .2, costs: [345700, 3700000, 79100000] },
+    { level: 272, value: 1410, gain: 5, costs: [127100, 1300000, 24300000] }
+  ];
+  const PRESETS = [1e6, 5e6, 1e7, 2e7, 5e7, 1e8, 5e8, 1e9];
+  const BUNDLES = [1, 10, 100];
+  const SEARCH_STEPS = 20;
+  const SEARCH_WIDTH = 14;
+  const MAX_GREEDY_STEPS = 2500;
+  const numberPattern = /^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+
+  function goldParts(raw) {
+    const match = /^((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)\s*([KMBT]?)$/i.exec(String(raw).trim());
+    return match ? [match[1].replaceAll(',', ''), match[2].toUpperCase()] : null;
+  }
+
+  function parseGold(raw, unit = '') {
+    const parts = goldParts(raw);
+    if (!parts || !Object.hasOwn(UNITS, unit) || (parts[1] && unit && parts[1] !== unit)) return NaN;
+    const [whole, decimal = ''] = parts[0].split('.');
+    const places = Math.log10(UNITS[parts[1] || unit]);
+    if (/[1-9]/.test(decimal.slice(places))) return NaN;
+    const digits = whole + decimal.slice(0, places).padEnd(places, '0');
+    const gold = Number(digits);
+    return Number.isSafeInteger(gold) && gold <= MAX_GOLD ? gold : NaN;
+  }
+
+  function parseNumber(raw) {
+    const value = String(raw).trim();
+    return numberPattern.test(value) ? Number(value) : NaN;
+  }
+
+  function geometric(c, logRate, n) {
+    if (!n) return 0;
+    return logRate === 0 ? c * n : c * (Math.expm1(logRate * n) / Math.expm1(logRate));
+  }
+
+  function fitRate(c, n, target) {
+    if (target <= c * n) return 0;
+    let low = 0, high = 1;
+    while (geometric(c, high, n) < target) high *= 2;
+    for (let i = 0; i < 54; i++) {
+      const mid = (low + high) / 2;
+      if (geometric(c, mid, n) < target) low = mid;
+      else high = mid;
+    }
+    return (low + high) / 2;
+  }
+
+  function priceModel(costs) {
+    if (costs.length !== 3 || !costs.every(x => Number.isSafeInteger(x) && x > 0 && x <= MAX_GOLD)) {
+      throw Error('강화 비용은 1골드 이상의 숫자로 입력해 주세요.');
+    }
+    const [c, ten, hundred] = costs;
+    // Fit both cumulative samples in log space with the observed single price fixed.
+    const errorAt = r => [ten, hundred].reduce((sum, target, i) =>
+      sum + Math.log(geometric(c, r, BUNDLES[i + 1]) / target) ** 2, 0);
+    let low = 0, high = Math.max(fitRate(c, 10, ten), fitRate(c, 100, hundred));
+    for (let i = 0; i < 54; i++) {
+      const a = (2 * low + high) / 3, b = (low + 2 * high) / 3;
+      if (errorAt(a) <= errorAt(b)) high = b;
+      else low = a;
+    }
+    const single = (low + high) / 2;
+    const mismatch = Math.max(...[ten, hundred].map((target, i) =>
+      Math.abs(geometric(c, single, BUNDLES[i + 1]) / target - 1)));
+    const early = fitRate(c, 10, ten);
+    const tenth = c * Math.exp(early * 9);
+    const tail = hundred - ten;
+    // Price at index 10 is fitted from the later sample. If its fitted continuation
+    // would decrease the cost of a single purchase, fall back to the global fit.
+    const continuous = c * Math.exp(early * 10);
+    const tailStart = Math.min(continuous, tail / 90);
+    const late = tailStart > 0 ? fitRate(tailStart, 90, tail) : 0;
+    const inconsistent = ten < 10 * c || tail + 1e-6 < 90 * tenth;
+    const split = mismatch > .015 && !inconsistent;
+    const rawRange = (start, count) => {
+      if (!count) return 0;
+      if (!split) return geometric(c * Math.exp(single * start), single, count);
+      const first = Math.max(0, Math.min(count, 10 - start));
+      const prior = first ? geometric(c * Math.exp(early * start), early, first) : 0;
+      const rest = count - first;
+      return prior + (rest ? geometric(tailStart * Math.exp(late * Math.max(0, start - 10)), late, rest) : 0);
+    };
+    // Ceil cumulative cost once per stat; differences remain consistent across stages.
+    const total = n => {
+      const raw = rawRange(0, n);
+      if (!Number.isFinite(raw) || raw > MAX_GOLD) return Infinity;
+      const nearest = Math.round(raw);
+      return Math.abs(raw - nearest) <= 1e-7 ? nearest : Math.ceil(raw);
+    };
+    const samples = BUNDLES.map((n, i) => {
+      const estimate = rawRange(0, n);
+      return { n, observed: costs[i], estimate, error: estimate / costs[i] - 1 };
+    });
+    return { total, rawRange, samples, rates: split ? [early, late] : [single], split, inconsistent };
+  }
+
+  function prepare(stats, cap = 100, strategy = 'balanced') {
+    if (!Number.isFinite(cap) || cap <= 0 || cap > 100) throw Error('치명타 확률 상한은 0% 초과, 100% 이하여야 합니다.');
+    if (!Object.hasOwn(STRATEGIES, strategy)) throw Error('강화 전략을 선택해 주세요.');
+    if (stats.length !== STATS.length) throw Error('스탯 네 가지를 입력해 주세요.');
+    const items = stats.map((stat, i) => {
+      const { level, value, gain } = stat;
+      if (!Number.isSafeInteger(level) || level < 0 || level > MAX_GOLD ||
+          !Number.isFinite(value) || value < 0 || value > 1e24 || (!value && i !== 2) ||
+          !Number.isFinite(gain) || gain <= 0 || gain > 1e12 ||
+          (i === 2 && value > 100) || (i === 3 && value < 100)) {
+        throw Error(STATS[i] + ': 현재 레벨·수치·증가량을 확인해 주세요. 치명타 피해는 100% 이상입니다.');
+      }
+      let model;
+      try { model = priceModel(stat.costs); } catch (e) { throw Error(STATS[i] + ': ' + e.message); }
+      const enabled = strategy === 'survival' ? i === 1 : strategy === 'attack' ? i !== 1 : strategy === 'critical' ? i !== 2 : true;
+      const limit = Math.min(Number.MAX_SAFE_INTEGER - level,
+        i === 2 ? Math.max(0, Math.ceil((cap - value) / gain - 1e-10)) : MAX_GOLD);
+      return { ...stat, originalValue: value, model, limit: enabled ? limit : 0 };
+    });
+    return { items, cap, strategy };
+  }
+
+  function measure(cfg, counts) {
+    const values = cfg.items.map(({ value, gain }, i) => value + gain * counts[i]);
+    values[2] = Math.min(cfg.cap, values[2]);
+    const [normal, health, chance, critPercent] = values;
+    const critical = normal * critPercent / 100;
+    const average = normal + chance / 100 * (critical - normal);
+    const combat = average * health;
+    const score = { balanced: combat, attack: average, survival: health, critical: critical * health }[cfg.strategy];
+    return { values, normal, critical, average, health, combat, score };
+  }
+
+  function add(counts, i, n = 1) {
+    const next = counts.slice();
+    next[i] += n;
+    return next;
+  }
+
+  function rank(cfg, counts) {
+    const score = measure(cfg, counts).score;
+    return cfg.items.map(({ model, limit }, i) => {
+      const cost = counts[i] < limit ? model.total(counts[i] + 1) - model.total(counts[i]) : Infinity;
+      const logGain = Number.isFinite(cost) ? Math.log1p((measure(cfg, add(counts, i)).score - score) / score) : 0;
+      return { i, cost, logGain, efficiency: logGain / cost };
+    }).sort((a, b) => b.efficiency - a.efficiency || a.i - b.i);
+  }
+
+  function paid(cfg, counts) {
+    return cfg.items.map((item, i) => item.model.total(counts[i]));
+  }
+
+  function spent(cfg, counts) {
+    return paid(cfg, counts).reduce((a, b) => a + b, 0);
+  }
+
+  function append(order, i, n) {
+    const last = order.at(-1);
+    if (last?.i === i) last.n += n;
+    else order.push({ i, n });
+  }
+
+  function affordable(item, count, money) {
+    const base = item.model.total(count);
+    let lo = 0, hi = Math.min(item.limit - count, Math.floor(money));
+    while (lo < hi) {
+      const mid = lo + Math.ceil((hi - lo) / 2);
+      if (item.model.total(count + mid) - base <= money) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  }
+
+  function greedy(cfg, budget, start, batch) {
+    let counts = start.slice(), used = spent(cfg, counts);
+    const order = [];
+    let approximate = false;
+    let steps = 0;
+    for (; steps < MAX_GREEDY_STEPS; steps++) {
+      const remaining = budget - used;
+      const available = rank(cfg, counts).filter(x => x.logGain > 0 && x.cost <= remaining);
+      if (!available.length) break;
+      const { i } = available[0];
+      const item = cfg.items[i];
+      let n = 1;
+      if (batch && (!available[1] || (steps >= 256 && remaining / available[0].cost > 512))) {
+        const max = affordable(item, counts[i], remaining);
+        // Bulk steps are exact if only one stat can improve this strategy; otherwise bounded approximations.
+        const choices = cfg.items.filter((x, j) => j !== i && counts[j] < x.limit);
+        if (!choices.length) n = max;
+        else if (max > 1) {
+          n = Math.max(1, Math.floor(max / 64));
+          if (n > 1) approximate = true;
+        }
+      }
+      const next = add(counts, i, n);
+      used += item.model.total(next[i]) - item.model.total(counts[i]);
+      counts = next;
+      append(order, i, n);
+    }
+    // Collapsing the final pass keeps even huge, flat-cost budgets tractable.
+    if (steps === MAX_GREEDY_STEPS) {
+      approximate = true;
+      for (let pass = 0; pass < STATS.length; pass++) {
+        const candidate = rank(cfg, counts).find(x => x.logGain > 0 && x.cost <= budget - used);
+        if (!candidate) break;
+        const { i } = candidate, item = cfg.items[i];
+        const n = affordable(item, counts[i], budget - used);
+        used += item.model.total(counts[i] + n) - item.model.total(counts[i]);
+        counts = add(counts, i, n);
+        append(order, i, n);
+      }
+    }
+    return { counts, order, used, score: measure(cfg, counts).score, approximate };
+  }
+
+  function prefer(a, b) {
+    return a.score > b.score || (a.score === b.score && a.used < b.used);
+  }
+
+  function refine(cfg, budget, baseline) {
+    const prefix = baseline.order.map(x => ({ ...x }));
+    const from = baseline.counts.slice();
+    let rewound = 0;
+    while (prefix.length && rewound < SEARCH_STEPS - 3) {
+      const last = prefix.at(-1), n = Math.min(last.n, SEARCH_STEPS - 3 - rewound);
+      from[last.i] -= n;
+      last.n -= n;
+      rewound += n;
+      if (!last.n) prefix.pop();
+    }
+    if (!rewound) return baseline;
+    let beam = [{ counts: from, order: [], used: spent(cfg, from), score: measure(cfg, from).score }], best = baseline;
+    for (let j = 0; j < SEARCH_STEPS; j++) {
+      const seen = new Map();
+      for (const previous of beam) {
+        const { counts } = previous;
+        for (const { i, logGain, cost } of rank(cfg, counts)) {
+          if (logGain <= 0 || cost > budget - previous.used) continue;
+          const next = add(counts, i);
+          const key = next.join(',');
+          if (seen.has(key)) continue;
+          const order = previous.order.map(x => ({ ...x }));
+          append(order, i, 1);
+          const state = { counts: next, order, used: spent(cfg, next), score: measure(cfg, next).score, approximate: baseline.approximate };
+          seen.set(key, state);
+          if (prefer(state, best)) {
+            const fullOrder = prefix.map(x => ({ ...x }));
+            for (const run of order) append(fullOrder, run.i, run.n);
+            best = { ...state, order: fullOrder };
+          }
+        }
+      }
+      beam = [...seen.values()].sort((a, b) => b.score - a.score || a.used - b.used).slice(0, SEARCH_WIDTH);
+      if (!beam.length) break;
+    }
+    return best;
+  }
+
+  function validateBudget(budget) {
+    if (!Number.isSafeInteger(budget) || budget < 0 || budget > MAX_GOLD) throw Error('골드는 0~1,000T 범위의 정수로 환산되어야 합니다.');
+  }
+
+  function plan(cfg, budget, start = [0, 0, 0, 0]) {
+    validateBudget(budget);
+    const baseline = greedy(cfg, budget, start, true);
+    const best = refine(cfg, budget, baseline);
+    return { ...best, available: budget - best.used, byStat: paid(cfg, best.counts),
+      metrics: measure(cfg, best.counts), greedyScore: baseline.score };
+  }
+
+  function stageBudgets(goal, divisions, custom) {
+    validateBudget(goal);
+    if (divisions === 'custom') {
+      if (!custom.length || custom.length > 20 || custom.some((n, i) =>
+        !Number.isSafeInteger(n) || n <= 0 || n > goal || (i > 0 && n <= custom[i - 1]))) {
+        throw Error('사용자 지정 누적 예산을 목표 예산 이내에서 오름차순으로 최대 20개 입력해 주세요.');
+      }
+      return custom.at(-1) === goal ? custom : [...custom, goal];
+    }
+    if (![4, 5, 10].includes(divisions)) throw Error('단계 수를 선택해 주세요.');
+    // Deduplicate tiny integer budgets (e.g. 1 gold divided into ten steps).
+    return [...new Set(Array.from({ length: divisions }, (_, i) => Math.floor(goal * ((i + 1) / divisions))))];
+  }
+
+  function plans(cfg, wallet, goal, budgets) {
+    validateBudget(wallet);
+    validateBudget(goal);
+    const now = plan(cfg, wallet);
+    const full = goal === wallet ? now : plan(cfg, goal);
+    let count = [0, 0, 0, 0];
+    const stages = budgets.map(budget => {
+      const stage = plan(cfg, budget, count);
+      const increase = stage.counts.map((n, i) => n - count[i]);
+      const stepUsed = stage.used - spent(cfg, count);
+      count = stage.counts;
+      return { ...stage, budget, increase, stepUsed };
+    });
+    const best = rank(cfg, [0, 0, 0, 0]).find(x => x.logGain > 0);
+    let saving = best && best.cost > wallet ? { ...best, needed: best.cost - wallet, from: 'current' } : null;
+    if (!saving) {
+      const next = rank(cfg, now.counts).find(x => x.logGain > 0);
+      if (next && next.cost > now.available) saving = { ...next, needed: next.cost - now.available, from: 'after' };
+    }
+    return { now, full, stages, staged: stages.at(-1), saving };
+  }
+
+  function buttons(n) {
+    return [Math.floor(n / 100), Math.floor(n % 100 / 10), n % 10];
+  }
+
+  function applyCompleted(cfg, counts, wallet) {
+    const used = spent(cfg, counts);
+    if (used > wallet) throw Error('완료 표시한 강화가 보유 골드를 넘습니다.');
+    const stats = cfg.items.map((item, i) => ({
+      level: item.level + counts[i], value: counts[i] > 0 ? Number(measure(cfg, counts).values[i].toPrecision(14)) : item.originalValue,
+      gain: item.gain, estimated: !!counts[i] || item.estimated,
+      costs: counts[i] ? BUNDLES.map(n => {
+        const raw = item.model.rawRange(counts[i], n);
+        return Number.isFinite(raw) && raw <= MAX_GOLD ? Math.max(1, Math.round(raw)) : null;
+      }) : item.costs.slice()
+    }));
+    return { stats, wallet: wallet - used };
+  }
+
+  return { UNITS, STATS, STRATEGIES, DEFAULTS, PRESETS, BUNDLES, parseGold, goldParts, parseNumber, priceModel,
+    prepare, measure, rank, plan, plans, stageBudgets, buttons, applyCompleted };
+});

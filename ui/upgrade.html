@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="공격력·체력·치명타를 비교해 보유 골드와 목표 예산에 맞는 캐릭터 강화 순서를 찾으세요.">
+  <title>업그레이드 계산기 | 스택 연구소</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/upgrade.css">
+  <script src="/upgrade-core.js" defer></script>
+  <script src="/upgrade-store.js" defer></script>
+  <script src="/upgrade-page.js" defer></script>
+</head>
+<body class="upgrade-page">
+<main class="up-wrap">
+  <header class="up-hero">
+    <div>
+      <p class="up-kicker">STACK LAB / 성장 도구</p>
+      <h1>업그레이드 계산기</h1>
+      <p>같은 골드로 어디를 먼저 강화할지 비교해 보세요.</p>
+    </div>
+    <div id="up-quick" class="up-quick" aria-live="polite">현재 보유 골드 추천</div>
+  </header>
+  <p class="up-note"><strong>비용과 성능은 추정치입니다.</strong> 게임의 공식 가격표나 전투력이 아닙니다. 특히 100회 이후는 오차가 커질 수 있습니다. 입력값은 이 브라우저에만 저장됩니다.</p>
+  <noscript><p>계산기를 사용하려면 자바스크립트를 켜 주세요.</p></noscript>
+  <form id="up-form" novalidate>
+    <section class="up-card" aria-labelledby="up-gold-title">
+      <div class="up-head"><h2 id="up-gold-title">골드와 목표 예산</h2><button id="up-reset" type="button">전체 초기화</button></div>
+      <div class="up-grid" id="up-gold-fields"></div>
+      <div class="up-actions"><button type="button" id="up-wallet-to-goal">보유 골드를 예산에 적용</button><div id="up-presets" class="up-actions" aria-label="목표 예산 프리셋"></div></div>
+    </section>
+    <section class="up-card" aria-labelledby="up-stats-title">
+      <div class="up-head"><h2 id="up-stats-title">현재 캐릭터 스탯</h2></div>
+      <div id="up-stats" class="up-grid"></div>
+    </section>
+    <section class="up-card" aria-labelledby="up-cost-title">
+      <details id="up-cost-details">
+        <summary id="up-cost-title">강화 비용 입력 <span>1회 · 10회 · 100회</span></summary>
+        <p class="up-muted">게임에 표시된 누적 비용을 입력하세요. 예: 1.1M, 257K는 숫자 칸에 통째로 붙여넣을 수 있습니다.</p>
+        <div id="up-costs" class="up-grid"></div>
+      </details>
+    </section>
+    <section class="up-card" aria-labelledby="up-plan-title">
+      <div class="up-head"><h2 id="up-plan-title">강화 전략과 예산 단계</h2></div>
+      <div class="up-grid">
+        <label class="up-field">강화 전략<select id="up-strategy"><option value="balanced">균형형 · 평균 피해 × 체력</option><option value="attack">공격형 · 평균 피해</option><option value="survival">생존형 · 최대 체력</option><option value="critical">올크리형 · 치명타 피해 × 체력</option></select></label>
+        <label class="up-field">치명타 확률 상한 (%)<input id="up-cap" inputmode="decimal" maxlength="20"></label>
+        <label class="up-field">예산 분할<select id="up-division"><option value="4">4단계 · 25%씩</option><option value="5">5단계 · 20%씩</option><option value="10">10단계 · 10%씩</option><option value="custom">사용자 지정</option></select></label>
+      </div>
+      <label id="up-custom-wrap" class="up-field" hidden>누적 예산 (세미콜론 또는 줄바꿈으로 구분)
+        <textarea id="up-custom" placeholder="2M; 4M; 6M" maxlength="500"></textarea>
+      </label>
+      <p id="up-strategy-note" class="up-muted"></p>
+      <button type="submit" class="up-primary">계산하기</button>
+    </section>
+  </form>
+  <p id="up-status" role="status" aria-live="polite"></p>
+  <div id="up-results"></div>
+</main>
+</body>
+</html>

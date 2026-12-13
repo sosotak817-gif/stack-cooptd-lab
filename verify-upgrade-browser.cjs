@@ -1,0 +1,99 @@
+// Optional: install Playwright and Chromium, then run against the completed build.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+async function main() {
+  const root = path.resolve('dist');
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
+  const server = http.createServer((req, res) => {
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (pathname.startsWith('/api/')) {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end('{}');
+      return;
+    }
+    const file = path.resolve(root, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    const override = process.env.UPGRADE_CHROMIUM;
+    browser = await chromium.launch({ executablePath: override || undefined, args: override ? ['--no-sandbox', '--disable-dev-shm-usage', '--single-process', '--no-zygote'] : [] });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    const errors = [], missing = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => { if (response.status() === 404 && !response.url().includes('/api/')) missing.push(response.url()); });
+    const base = 'http://127.0.0.1:' + server.address().port;
+    await page.goto(base + '/');
+    await page.locator('.home-journey a[href="/upgrade/"]').click();
+    await page.waitForURL('**/upgrade/');
+    await page.locator('#up-results h2').first().waitFor();
+    assert.match(await page.locator('#up-quick').innerText(), /1.1M/);
+    assert.equal(await page.locator('.lab-sidebar a[aria-current="page"]').getAttribute('href'), '/upgrade/');
+    assert.equal(await page.locator('.up-steps > details').count(), 5);
+
+    const fit = async width => {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'no horizontal overflow at ' + width);
+    };
+    await fit(1440);
+    await fit(390);
+    await page.getByRole('button', { name: '☰ 메뉴' }).click();
+    assert.equal(await page.locator('.lab-sidebar a[aria-current="page"]').isVisible(), true);
+    await page.keyboard.press('Escape');
+    await page.locator('#up-cost-title').click();
+    await fit(320);
+    await page.locator('#up-goal').evaluate(input => {
+      const clip = new DataTransfer();
+      clip.setData('text/plain', '12.5M');
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clip, bubbles: true, cancelable: true }));
+    });
+    assert.equal(await page.locator('#up-goal').inputValue(), '12.5');
+    assert.equal(await page.locator('#up-goal-unit').inputValue(), 'M');
+    await page.getByRole('button', { name: '계산하기' }).click();
+    await page.reload();
+    assert.equal(await page.locator('#up-goal').inputValue(), '12.5');
+    await page.locator('#up-division').selectOption('custom');
+    await page.locator('#up-custom').fill('1M; 2M; 5M');
+    await page.getByRole('button', { name: '계산하기' }).click();
+    assert.equal(await page.locator('.up-steps > details').count(), 4);
+    await page.locator('.up-steps > details > summary').first().click();
+    await page.locator('details[data-plan-order="0"] > summary').click();
+    assert.match(await page.locator('details[data-plan-order="0"]').innerText(), /강화 순서/);
+    await page.locator('#up-cap').fill('200');
+    await page.getByRole('button', { name: '계산하기' }).click();
+    assert.match(await page.locator('#up-status').innerText(), /확률 상한/);
+    await page.locator('#up-cap').fill('100');
+    await page.getByRole('button', { name: '계산하기' }).click();
+    await page.locator('details[data-plan-order="now"] > summary').click();
+    await page.locator('input[data-run="0"]').check();
+    const beforeLevels = await page.locator('input[id$="-level"]').evaluateAll(fields => fields.map(x => Number(x.value)));
+    await page.locator('#up-apply').click();
+    const afterLevels = await page.locator('input[id$="-level"]').evaluateAll(fields => fields.map(x => Number(x.value)));
+    assert(afterLevels.some((n, i) => n > beforeLevels[i]));
+    assert.match(await page.locator('#up-status').innerText(), /완료한 강화/);
+    assert(await page.locator('.up-warn[id^=up-est-]:visible').count() > 0);
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: text => { window.upCopied = text; return Promise.resolve(); } } }));
+    await page.reload();
+    await page.locator('button[data-copy="plan"]').click();
+    assert.match(await page.evaluate(() => window.upCopied), /\[단계별\]/);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(missing, []);
+    console.log('upgrade browser: navigation, desktop/mobile widths, paste, restore, stages, apply and copy OK');
+  } finally {
+    await browser?.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
