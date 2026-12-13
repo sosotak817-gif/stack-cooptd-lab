@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="장착한 대포와 전차, 레벨별 소환 확률과 보유 츄르로 효율적인 장비 뽑기를 비교하세요.">
+  <title>츄르 장비 뽑기 | 알콩이 키우기 계산기</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/upgrade.css">
+  <link rel="stylesheet" href="/equipment.css">
+  <script src="/upgrade-core.js" defer></script>
+  <script src="/upgrade-store.js" defer></script>
+  <script src="/equipment-core.js" defer></script>
+  <script src="/equipment-page.js" defer></script>
+</head>
+<body class="upgrade-page equipment-page">
+<main class="up-wrap">
+  <nav class="up-feature-tabs" aria-label="알콩이 계산기 기능"><a href="/upgrade/">골드 강화</a><a href="/equipment/" aria-current="page">츄르 장비 뽑기</a></nav>
+  <header class="up-hero eq-hero">
+    <div class="up-brand"><img class="up-mascot" src="/assets/alkongi/mascot.png" alt="" width="86" height="86">
+      <div><p class="up-kicker">알콩이 키우기 계산기 (베타)</p><h1>츄르 장비 뽑기</h1><p>지금 낀 대포와 전차를 기준으로 츄르를 나눠 보세요.</p></div>
+    </div>
+    <div class="up-quick"><span>게임에서 소모되는 츄르</span><strong>100회 500츄르</strong><span>1회 50츄르 · 100회는 회당 5츄르</span></div>
+  </header>
+  <p class="up-note">대포와 전차의 소환 확률은 같고, 레벨과 진행도는 따로 쌓입니다. 이 계산기는 각 뽑기 직전에 해당 레벨 확률을 적용한다고 가정합니다. 레벨을 넘는 100회 묶음의 실제 처리 방식, 합성, 천장과 보유 중인 미장착 장비는 반영하지 않습니다.</p>
+  <noscript>장비 뽑기 계산에는 자바스크립트가 필요합니다.</noscript>
+  <form id="up-form" novalidate>
+    <section class="up-card" aria-labelledby="eq-wallet-heading">
+      <div class="up-head"><h2 id="eq-wallet-heading">보유 츄르와 추천 기준</h2></div>
+      <div class="up-grid">
+        <label class="up-field">현재 보유 츄르<input id="eq-wallet" inputmode="numeric" autocomplete="off" maxlength="13"></label>
+        <label class="up-field">추천 기준<select id="eq-objective"><option value="balanced">균형 · 기대 공격력 × 기대 체력</option><option value="attack">대포 · 공격력 우선</option><option value="health">전차 · 체력 우선</option></select></label>
+      </div>
+    </section>
+    <section class="up-card" aria-labelledby="eq-equipment-heading">
+      <div class="up-head"><h2 id="eq-equipment-heading">현재 장착 장비와 진행도</h2><button type="button" id="eq-use-upgrade">골드 계산기의 캐릭터 레벨 사용</button></div>
+      <p class="up-muted">진행 횟수는 현재 소환 레벨에서 이미 뽑은 수입니다. 장착 장비는 아이콘을 눌러 골라 주세요.</p>
+      <div class="eq-columns" id="eq-tracks"></div>
+    </section>
+    <section class="up-card eq-submit"><button type="submit" class="up-primary">보유 츄르로 계산</button><p id="eq-status" role="status" aria-live="polite"></p></section>
+  </form>
+  <div id="eq-results"></div>
+  <section class="up-card eq-rates">
+    <details><summary>레벨별 게임 표시 확률</summary>
+      <div class="up-actions"><label class="up-field">소환 레벨<select id="eq-table-level"></select></label></div>
+      <p class="up-muted">대포와 전차에 공통입니다. Lv.1은 참고용이며 계획은 Lv.2부터 시작합니다. Lv.16 이후는 표가 확인되지 않아 계산을 멈춥니다.</p>
+      <div id="eq-odds"></div>
+    </details>
+  </section>
+  <dialog class="eq-picker" id="eq-picker" aria-labelledby="eq-picker-title">
+    <header class="up-head"><h2 id="eq-picker-title">장착 장비 선택</h2><button type="button" id="eq-picker-close" aria-label="장비 선택 닫기">닫기</button></header>
+    <div id="eq-options"></div>
+  </dialog>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+.eq-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0; }
+.eq-track h3 { margin:0 0 8px; }
+.eq-pick-button { display:flex; align-items:center; gap:10px; text-align:left; color:inherit; width:100%; padding:7px 10px; }
+.eq-pick-button img { width:41px; height:41px; object-fit:contain; flex:none; }
+.eq-pick-button span { flex:1; min-width:0; }
+.eq-pick-button strong,.eq-pick-button small { display:block; }
+.eq-pick-button small { color:var(--up-muted); }
+.eq-track .eq-progress { color:#fad99e; font-size:12px; margin-top:7px; }
+.eq-track .up-grid { margin-top:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.eq-track .eq-base { grid-column:1/-1; }
+.eq-submit { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#eq-status { color:#fbc4a3; }
+#eq-results { display:grid; gap:12px; margin:12px 0; }
+.eq-card-sub { color:var(--up-muted); }
+.eq-recommendation { background:linear-gradient(130deg,#533b42,#382c38); }
+.eq-result-metrics { margin:8px 0; }
+.eq-result-metrics b { color:#6ce7ae; }
+.eq-track-title { display:flex; align-items:center; gap:5px; }
+.eq-cost { color:#ffda8c; }
+.eq-picker { background:#342631; color:#fff0e9; border:1px solid #9e687e; border-radius:12px; width:min(680px,calc(100% - 20px)); max-height:84vh; overflow:auto; padding:12px; }
+.eq-picker::backdrop { background:#150a16ce; }
+.eq-picker legend { color:#ffe0a2; font-weight:720; }
+.eq-picker fieldset { margin:8px 0; border:1px solid #775569; min-width:0; border-radius:7px; padding:7px; }
+.eq-choice-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.eq-choice-grid .eq-choice { display:grid; place-items:center; min-width:0; padding:5px 2px; overflow-wrap:normal; background:#4e3947; font-size:12px; font-weight:700; }
+.eq-choice:hover,.eq-picker .eq-choice[aria-pressed=true] { border-color:#ffd38c; color:#ffe6b4; }
+.eq-choice img { width:43px; height:43px; object-fit:contain; }
+.eq-none { margin:0 0 6px; }
+.eq-odds-list { margin:0; padding:0; list-style:none; }
+.eq-odds-list li { display:grid; grid-template-columns:1fr 1fr auto; align-items:center; gap:6px; padding:4px 0; border-bottom:1px solid var(--line); }
+.eq-odds-list img { height:25px; width:25px; vertical-align:middle; margin-right:4px; }
+@media(max-width:620px) { .eq-columns { grid-template-columns:minmax(0,1fr); } }
+html.lab-dark body.equipment-page .eq-picker .eq-choice[aria-pressed=true] {
+  border-color:#ffd68b!important;
+  background:#654750!important;
+  box-shadow:inset 0 0 0 1px #e9a16a;
+  color:#fff1d5!important;
+}
