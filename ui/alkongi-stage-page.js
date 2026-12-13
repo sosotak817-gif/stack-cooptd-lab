@@ -2,12 +2,16 @@
   'use strict';
   const U = window.StackUpgrade, S = window.StackAlkongiStage;
   const $ = id => document.getElementById(id);
-  const ids = ['as-count','as-mob-hp','as-mob-damage','as-boss-hp','as-boss-damage','as-speed','as-mode'];
+  const ids = ['as-count','as-mob-hp','as-mob-hp-unit','as-mob-damage','as-boss-hp','as-boss-hp-unit','as-boss-damage','as-speed','as-mode'];
   const key = 'stacklab:alkongi-stage:v1';
   const number = new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2});
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    for (const id of ids) if (typeof saved?.[id] === 'string' && saved[id].length <= 20) $(id).value = saved[id];
+    for (const id of ids) {
+      const field = $(id), value = saved?.[id];
+      if (typeof value === 'string' && value.length <= 20 &&
+          (field.tagName !== 'SELECT' || [...field.options].some(option => option.value === value))) field.value = value;
+    }
   } catch {}
   const sci = log => {
     const exp = Math.floor(log);
@@ -17,6 +21,22 @@
   const fmtOdds = log => log + 2 < -2 ? sci(log + 2) + '%' : number.format(10 ** (log + 2)) + '%';
   const fmtAttempts = log => -log >= 6 ? sci(-log) + '회' : number.format(10 ** -log) + '회';
   const gold = id => U.parseGold($(id).value);
+  const hpIds = ['as-mob-hp','as-boss-hp'];
+  function syncUnit(id) {
+    const parts = U.goldParts($(id).value);
+    if (!parts?.[1]) return;
+    $(id).value = parts[0];
+    $(id + '-unit').value = parts[1];
+  }
+  function hp(id) {
+    const field = $(id), unit = $(id + '-unit').value;
+    const parts = U.goldParts(field.value);
+    if (!parts) return NaN;
+    const exact = U.parseGold(field.value, unit);
+    return Number.isFinite(exact) ? exact : Number(parts[0]) * U.UNITS[unit];
+  }
+  // Also migrate the old, single-field values (e.g. 530.4K in local storage).
+  hpIds.forEach(syncUnit);
   const metrics = pairs => '<div class="as-metrics">' + pairs.map(([k,v]) => '<p>' + k + '<b>' + v + '</b></p>').join('') + '</div>';
 
   function render() {
@@ -34,14 +54,14 @@
     const box = $('as-result'), detail = $('as-detail-results');
     detail.replaceChildren();
     const mobCount = gold('as-count');
-    $('as-mob-hp').disabled = $('as-mob-damage').disabled = mobCount === 0;
+    $('as-mob-hp').disabled = $('as-mob-hp-unit').disabled = $('as-mob-damage').disabled = mobCount === 0;
     if (['as-count','as-boss-hp','as-boss-damage',...(mobCount === 0 ? [] : ['as-mob-hp','as-mob-damage'])].some(id => !$(id).value.trim())) {
       box.textContent = '몬스터 체력과 피해를 입력하면 바로 계산해요.';
       return;
     }
     try {
-      const result = S.solve({ attack, health, chance, critPercent, mobCount, mobHP:gold('as-mob-hp'), mobDamage:gold('as-mob-damage'),
-        bossHP:gold('as-boss-hp'), bossDamage:gold('as-boss-damage'), speed:U.parseNumber($('as-speed').value), parallel:$('as-mode').value === 'parallel' });
+      const result = S.solve({ attack, health, chance, critPercent, mobCount, mobHP:hp('as-mob-hp'), mobDamage:gold('as-mob-damage'),
+        bossHP:hp('as-boss-hp'), bossDamage:gold('as-boss-damage'), speed:U.parseNumber($('as-speed').value), parallel:$('as-mode').value === 'parallel' });
       box.innerHTML = '<h3 class="' + (result.possible ? 'as-pass' : 'as-fail') + '">' +
         (result.possible ? '올크리로 클리어 가능' : result.survives ? '치확 0% · 올크리 불가' : '올크리여도 클리어 불가') + '</h3>'
         + metrics(result.possible ? [['필요 치명타',number.format(result.hits)+'타'],['올크리 확률',fmtOdds(result.log10Odds)],
@@ -51,7 +71,8 @@
         + metrics([['예상 피격 피해',number.format(result.incoming)],['종료 체력',number.format(Math.max(0,result.remaining))],['적 공속',number.format(U.parseNumber($('as-speed').value))+'배']]);
     } catch (error) { box.textContent = error.message; }
   }
-  $('as-form').addEventListener('input', () => {
+  $('as-form').addEventListener('input', event => {
+    if (hpIds.includes(event.target.id)) syncUnit(event.target.id);
     try { localStorage.setItem(key, JSON.stringify(Object.fromEntries(ids.map(id => [id,$(id).value])))); } catch {}
     render();
   });

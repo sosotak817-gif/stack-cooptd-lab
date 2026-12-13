@@ -44,6 +44,17 @@ const { chromium } = require('playwright');
       await frame.locator('#as-'+id).fill(value);
     A.match(await frame.locator('#as-result').innerText(),/올크리로 클리어 가능/);
     A.match(await frame.locator('#as-result').innerText(),/256회/);
+    A.equal(await frame.locator('#as-mob-hp').inputValue(),'2');
+    A.equal(await frame.locator('#as-mob-hp-unit').inputValue(),'K');
+    await frame.locator('#as-mob-hp').fill('1.65');
+    await frame.locator('#as-boss-hp').fill('0.0031');
+    await frame.locator('#as-boss-hp-unit').selectOption('M');
+    A.match(await frame.locator('#as-result').innerText(),/32회/);
+    await frame.locator('#as-mob-hp-unit').selectOption('');
+    await frame.locator('#as-mob-hp').fill('0.5');
+    A.match(await frame.locator('#as-result').innerText(),/32회/);
+    await frame.locator('#as-mob-hp').fill('2.01k');
+    A.match(await frame.locator('#as-result').innerText(),/256회/);
     for(const [width,height] of [[1440,900],[390,740],[320,600]]) {
       await page.setViewportSize({width,height});
       const box = await frame.locator('.as-result').boundingBox();
@@ -58,6 +69,18 @@ const { chromium } = require('playwright');
     await page.goto(url+'/alkongi-stage/');
     A.match(await page.locator('#as-result').innerText(),/올크리여도 클리어 불가/);
     A.equal(await page.locator('#as-speed').inputValue(),'1.1');
+    A.equal(await page.locator('#as-boss-hp').inputValue(),'0.0031');
+    A.equal(await page.locator('#as-boss-hp-unit').inputValue(),'M');
+    await page.evaluate(() => {
+      const key = 'stacklab:alkongi-stage:v1';
+      const prior = JSON.parse(localStorage.getItem(key));
+      prior['as-boss-hp'] = '530.4K';
+      delete prior['as-boss-hp-unit'];
+      localStorage.setItem(key, JSON.stringify(prior));
+    });
+    await page.reload();
+    A.equal(await page.locator('#as-boss-hp').inputValue(),'530.4');
+    A.equal(await page.locator('#as-boss-hp-unit').inputValue(),'K');
     A.deepEqual(errors,[]); A.deepEqual(missing,[]);
     console.log('Alkongi browser: saved growth stats, live clear dashboard, mobile fit, modal and restore OK');
   } finally {

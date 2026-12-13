@@ -3,8 +3,10 @@
 .alkongi-stage #as-form {display:grid;gap:8px}
 .as-enemies {display:grid;grid-template-columns:1.5fr 1fr;gap:10px;padding:10px}
 .as-enemies h2 {margin-bottom:4px}
-.as-enemy-grid {display:grid;grid-template-columns:.65fr 1fr 1fr;gap:5px}
-.as-enemy-grid.boss {grid-template-columns:1fr 1fr}
+.as-enemy-grid {display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.65fr) minmax(0,1fr);gap:5px}
+.as-enemy-grid.boss {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.as-hp {display:grid;grid-template-columns:minmax(0,1fr) minmax(53px,auto);gap:3px}
+html.lab-dark body.alkongi-stage main .as-hp select {padding:3px 4px;font-size:13px;min-width:0}
 .alkongi-stage .as-enemy-grid input {padding-inline:5px}
 .alkongi-stage .as-result {padding:9px}
 .as-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}

@@ -17,11 +17,11 @@
     <div class="up-card as-enemies">
       <section><h2>쫄병</h2><div class="as-enemy-grid">
         <label class="up-field">마릿수<input id="as-count" value="3" inputmode="numeric" maxlength="3"></label>
-        <label class="up-field">1마리 체력<input id="as-mob-hp" placeholder="예: 106K" inputmode="decimal" maxlength="20"></label>
+        <div class="up-field as-hp-field"><label for="as-mob-hp">1마리 체력</label><div class="as-hp"><input id="as-mob-hp" placeholder="106" inputmode="decimal" maxlength="20"><select id="as-mob-hp-unit" aria-label="쫄병 1마리 체력 단위"><option value="">기본</option><option>K</option><option>M</option><option>B</option><option>T</option></select></div></div>
         <label class="up-field">1타 피해<input id="as-mob-damage" placeholder="예: 1K" inputmode="decimal" maxlength="20"></label>
       </div></section>
       <section><h2>보스</h2><div class="as-enemy-grid boss">
-        <label class="up-field">체력<input id="as-boss-hp" placeholder="예: 530.4K" inputmode="decimal" maxlength="20"></label>
+        <div class="up-field as-hp-field"><label for="as-boss-hp">체력</label><div class="as-hp"><input id="as-boss-hp" placeholder="530.4" inputmode="decimal" maxlength="20"><select id="as-boss-hp-unit" aria-label="보스 체력 단위"><option value="">기본</option><option>K</option><option>M</option><option>B</option><option>T</option></select></div></div>
         <label class="up-field">1타 피해<input id="as-boss-damage" placeholder="예: 3K" inputmode="decimal" maxlength="20"></label>
       </div></section>
     </div>
