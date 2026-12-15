@@ -21,7 +21,7 @@ A.equal(rare.probability,0);
 A.equal(rare.possible,true);
 A.ok(Number.isFinite(rare.log10Odds));
 A.throws(()=>solve({...base,mobCount:101}),/마릿수/);
-const stats = U.CURRENT_LEVELS.map((level,i)=>({level,...U.statAtLevel(i,level)}));
+const stats = [1061, 1009, 285, 278].map((level,i)=>({level,...U.statAtLevel(i,level)}));
 const get = (strategy, cap=100) => U.prepare(stats,cap,strategy,prices);
 const rank = U.nextUpgrade(get('balanced'));
 A.equal(rank.byGain[0].i,3);

@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
     await page.goto(url+'/upgrade/');
     await page.locator('#up-next').waitFor();
     A.match(await page.locator('#up-next').innerText(),/치명타 피해/);
-    A.match(await page.locator('#up-next').innerText(),/체력/);
+    A.match(await page.locator('#up-next').innerText(),/공격력 \(58\.3K\)/);
     await page.locator('#up-wallet').fill('');
     A.match(await page.locator('#up-next').innerText(),/치명타 피해/);
     await page.locator('#up-0-level').fill('20');

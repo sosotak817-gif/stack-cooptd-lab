@@ -49,12 +49,18 @@ async function main() {
     assert.equal(await menuLink.locator('img').getAttribute('src'), '/assets/alkongi/mascot.png');
     assert.equal(await page.locator('#up-goal,#up-division,#up-custom').count(), 0);
     assert.equal(await page.locator('#up-stats input').count(), 4);
-    assert.match(await page.locator('#up-preview-0').innerText(), /10,710[\s\S]*44.2K 관측/);
-    assert.match(await page.locator('#up-preview-1').innerText(), /51,450[\s\S]*37.8K 관측/);
-    assert.match(await page.locator('#up-preview-2').innerText(), /67%[\s\S]*345.7K 관측/);
-    assert.match(await page.locator('#up-preview-3').innerText(), /1,440%[\s\S]*136.6K 관측/);
+    assert.match(await page.locator('#up-preview-0').innerText(), /11,640[\s\S]*58.3K 관측/);
+    assert.match(await page.locator('#up-preview-1').innerText(), /59,750[\s\S]*62.1K 관측/);
+    assert.match(await page.locator('#up-preview-2').innerText(), /73.6%[\s\S]*565K 관측/);
+    assert.match(await page.locator('#up-preview-3').innerText(), /1,615%[\s\S]*207.3K 관측/);
     assert.equal(await page.locator('.up-game-stat img').count(), 8);
     assert.equal(await page.locator('#up-preview-buttons [aria-pressed=true]').innerText(), '×1');
+    await page.getByRole('button', { name: '×100', exact: true }).click();
+    for (const [i, label] of ['6.7M', '7.2M', '129.2M', '39.6M'].entries())
+      assert((await page.locator('#up-preview-' + i).innerText()).includes(label + ' 관측'));
+    await page.getByRole('button', { name: '×10', exact: true }).click();
+    for (const [i, label] of ['591.7K', '630.1K', '6M', '2.1M'].entries())
+      assert((await page.locator('#up-preview-' + i).innerText()).includes(label + ' 관측'));
     await page.locator('#up-0-level').fill('1060');
     await page.getByRole('button', { name: '×100', exact: true }).click();
     assert.match(await page.locator('#up-preview-0').innerText(), /11,700/);
@@ -62,7 +68,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#up-quick').textContent.includes('89.3K'));
     assert.match(await page.locator('#up-quick').innerText(), /89.3K/);
     await page.getByRole('button', { name: '×10', exact: true }).click();
-    assert.match(await page.locator('#up-preview-2').innerText(), /69%/);
+    assert.match(await page.locator('#up-preview-2').innerText(), /75.6%[\s\S]*6M 관측/);
     assert.ok(await page.locator('#up-0-level').isVisible());
 
 

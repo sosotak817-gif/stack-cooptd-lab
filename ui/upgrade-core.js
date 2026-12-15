@@ -178,9 +178,17 @@
     const tailStart = last[1] + (cut - last[0]) * recentSlope;
     const inferredTail = (hundred - firstTen - 90 * tailStart) / 4005;
     const useTail = nearby && inferredTail >= 0;
-    const rightSlope = useTail ? inferredTail : hasMeasuredSlope ? recentSlope : endSlope;
-    const breakpoint = !hasMeasuredSlope || useTail ? Math.max(last[0], cut) : last[0];
-    const localSlope = hasMeasuredSlope ? recentSlope : startSlope;
+    // A complete newer screenshot sets the projection from its own level
+    // onward. Measured singles still control the preceding intervals.
+    const latestTen = byBundle.get(10).find(([at]) => at === last[0])?.[1];
+    const latestHundred = byBundle.get(100).find(([at]) => at === last[0])?.[1];
+    const latestSlope = (latestTen - 10 * last[1]) / 45;
+    const latestEdge = last[1] + 10 * latestSlope;
+    const latestTailSlope = (latestHundred - latestTen - 90 * latestEdge) / 4005;
+    const latestFit = last[0] > defaultStat.level && latestSlope >= 0 && latestTailSlope >= 0;
+    const rightSlope = latestFit ? latestTailSlope : useTail ? inferredTail : hasMeasuredSlope ? recentSlope : endSlope;
+    const breakpoint = latestFit ? last[0] + 10 : !hasMeasuredSlope || useTail ? Math.max(last[0], cut) : last[0];
+    const localSlope = latestFit ? latestSlope : hasMeasuredSlope ? recentSlope : startSlope;
 
     function reference(at, n) {
       const [left, right] = neighboring(byBundle.get(n) || [], at);
@@ -243,7 +251,7 @@
         error: ref ? estimate / ref.gold - 1 : null };
     });
     return { calibrated: true, total, rawRange, reference, samples, slope10, slope100, leftSlope, rightSlope,
-      firstLevel: first[0], lastLevel: last[0] };
+      projectionStartSlope: localSlope, latestFit, firstLevel: first[0], lastLevel: last[0] };
   }
 
   // Infer the level-zero value from the screenshot anchor and the button increment.

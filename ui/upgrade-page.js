@@ -321,7 +321,9 @@
       '<section class="up-tile up-s' + i + '"><h3>' + U.STATS[i] + '</h3>'
       + (model.calibrated
         ? '<p>×1 관측 ' + (model.firstLevel === model.lastLevel ? 'Lv. ' + model.firstLevel : 'Lv. ' + model.firstLevel + '–' + model.lastLevel)
-          + '<br>×10 / ×100에서 유추한 증가폭: ' + number.format(model.slope10) + ' / ' + number.format(model.slope100) + '골드/레벨</p>'
+          + (model.latestFit
+            ? '<br>최신 ×10·×100 기준 추정 증가폭: ' + number.format(model.projectionStartSlope) + ' / ' + number.format(model.rightSlope) + '골드/레벨'
+            : '<br>기준 ×10 / ×100에서 유추한 증가폭: ' + number.format(model.slope10) + ' / ' + number.format(model.slope100) + '골드/레벨') + '</p>'
         : '<p>' + (model.split ? '1~10회 / 11회 이후' : '단일 지수') + ' · 레벨당 ' + model.rates.map(x => pct(Math.expm1(x))).join(' / ') + '</p>')
       + model.samples.map(({ n, observed, estimate, error, referenceMode }, j) =>
         '<p>' + n + '회 ' + (observed === undefined ? '비교 관측 없음' :
