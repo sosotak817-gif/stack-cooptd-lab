@@ -141,7 +141,7 @@
     return [rows[low - 1], rows[low]];
   }
 
-  function calibratedModel(stat, level, observations) {
+  function linearSeed(stat, level, observations) {
     const defaultStat = DEFAULTS[stat];
     const byBundle = new Map(BUNDLES.map(n => [n, []]));
     for (const [i, at, n, cost] of observations) if (i === stat) byBundle.get(n).push([at, cost]);
@@ -252,6 +252,141 @@
     });
     return { calibrated: true, total, rawRange, reference, samples, slope10, slope100, leftSlope, rightSlope,
       projectionStartSlope: localSlope, latestFit, firstLevel: first[0], lastLevel: last[0] };
+  }
+
+  const historyCache = STATS.map(() => new Map());
+
+  function fitHistory(stat, rows, seed) {
+    const key = JSON.stringify(rows);
+    const cache = historyCache[stat];
+    if (cache.has(key)) return cache.get(key);
+    const singles = rows.filter(([, , n]) => n === 1);
+    const first = Math.min(...rows.map(([, at]) => at));
+    const end = Math.max(...rows.map(([, at, n]) => at + n));
+    // Avoid allocating the gap between far-apart custom inputs.
+    if (end - first > 4000) return null;
+    const prices = Float64Array.from({ length: end - first }, (_, i) => seed.rawRange(first + i, 1));
+    const lower = new Float64Array(prices.length).fill(1);
+    const upper = new Float64Array(prices.length).fill(Infinity);
+    for (const [, at, , gold] of singles) {
+      lower.fill(gold, at - first, prices.length);
+    }
+    for (let i = singles.length - 1; i >= 0; i--) {
+      const [, at, , gold] = singles[i];
+      upper.fill(gold, 0, at - first + 1);
+    }
+    const bundles = rows.filter(([, , n]) => n > 1).map(([, at, n, gold]) =>
+      ({ start: at - first, n, gold, movable: Array.from({length: n}, (_, i) => i + at - first)
+        .filter(i => lower[i] !== upper[i]) }));
+    const corrections = new Float64Array(prices.length);
+    const weights = new Float64Array(prices.length);
+    function project() {
+      // Pool adjacent decreasing blocks. Monotone per-level bounds retain exact ×1 anchors.
+      const blocks = [];
+      for (let i = 0; i < prices.length; i++) {
+        blocks.push({ sum: prices[i], length: 1 });
+        while (blocks.length > 1) {
+          const b = blocks.at(-1), a = blocks.at(-2);
+          if (a.sum / a.length <= b.sum / b.length) break;
+          a.sum += b.sum;
+          a.length += b.length;
+          blocks.pop();
+        }
+      }
+      let i = 0;
+      for (const { sum, length } of blocks) {
+        for (let k = 0; k < length; k++, i++) prices[i] = Math.max(lower[i], Math.min(upper[i], sum / length));
+      }
+    }
+    for (let pass = 0; pass < 240; pass++) {
+      corrections.fill(0);
+      weights.fill(0);
+      for (const { start, n, gold, movable } of bundles) {
+        let sum = 0;
+        for (let i = start; i < start + n; i++) sum += prices[i];
+        // Treat short and long bundles as sums over overlapping windows.
+        // Average their proposed relative corrections where windows overlap.
+        const free = movable.reduce((value, i) => value + prices[i], 0);
+        if (!free) continue;
+        const change = (gold - sum) / free;
+        for (const i of movable) {
+          corrections[i] += change;
+          weights[i]++;
+        }
+      }
+      let maxChange = 0;
+      for (let i = 0; i < prices.length; i++) {
+        if (!weights[i]) continue;
+        const delta = corrections[i] / weights[i];
+        prices[i] *= 1 + .65 * delta;
+        maxChange = Math.max(maxChange, Math.abs(delta));
+      }
+      project();
+      if (maxChange < 1e-9) break;
+    }
+    const sum = new Float64Array(prices.length + 1);
+    for (let i = 0; i < prices.length; i++) sum[i + 1] = sum[i] + prices[i];
+    const leftSpan = Math.min(10, prices.length - 1), rightSpan = Math.min(20, prices.length - 1);
+    const fit = { first, end, sum, prices, bundles: bundles.length,
+      leftSlope: leftSpan > 0 ? (prices[leftSpan] - prices[0]) / leftSpan : 0,
+      rightSlope: rightSpan > 0 ? (prices.at(-1) - prices.at(-1 - rightSpan)) / rightSpan : 0 };
+    if (cache.size >= 4) cache.delete(cache.keys().next().value);
+    cache.set(key, fit);
+    return fit;
+  }
+
+  function calibratedModel(stat, level, observations) {
+    const rows = observations.filter(([i]) => i === stat);
+    const seed = linearSeed(stat, 0, rows);
+    const fit = fitHistory(stat, rows, seed);
+    if (!fit) return linearSeed(stat, level, rows);
+    const { first, end, sum, prices, leftSlope, rightSlope } = fit;
+    function edgeRange(at, count, anchor, price, slope) {
+      const start = price + (at - anchor) * slope;
+      const floor = slope ? Math.max(0, Math.min(count, Math.ceil((1 - start) / slope))) : 0;
+      const rest = count - floor;
+      return floor + rest * (Math.max(1, start + floor * slope) + slope * (rest - 1) / 2);
+    }
+    function rawRange(start, count) {
+      let at = level + start, remain = count, cost = 0;
+      if (at < first && remain) {
+        const n = Math.min(remain, first - at);
+        cost += edgeRange(at, n, first, prices[0], leftSlope);
+        at += n; remain -= n;
+      }
+      if (at < end && remain) {
+        const n = Math.min(remain, end - at);
+        // Direct singles avoid cancellation across a large cumulative sum.
+        cost += n === 1 ? prices[at - first] : sum[at + n - first] - sum[at - first];
+        at += n; remain -= n;
+      }
+      if (remain) cost += edgeRange(at, remain, end - 1, prices.at(-1), rightSlope);
+      return cost;
+    }
+    function total(n) {
+      const raw = rawRange(0, n);
+      if (!Number.isFinite(raw) || raw > MAX_GOLD) return Infinity;
+      return Math.ceil(raw - 1e-7);
+    }
+    function reference(at, n) {
+      const source = seed.reference(at, n);
+      if (source?.mode === 'observed') return source;
+      // Keep observed button totals untouched; show the same fit used by the
+      // planner for missing data. A covered bundle need not have a same-size
+      // observation on both sides (other windows provide constraints).
+      if (at >= first && at + n <= end) {
+        return { gold: Math.round(rawRange(at - level, n)), mode: 'interpolated' };
+      }
+      return null;
+    }
+    const samples = BUNDLES.map(n => {
+      const ref = seed.reference(level, n);
+      const estimate = rawRange(0, n);
+      return { n, observed: ref?.gold, referenceMode: ref?.mode, estimate,
+        error: ref ? estimate / ref.gold - 1 : null };
+    });
+    return { ...seed, reference, rawRange, total, samples, historicalFit: true,
+      observationCount: rows.length, bundleCount: fit.bundles, rightSlope };
   }
 
   // Infer the level-zero value from the screenshot anchor and the button increment.

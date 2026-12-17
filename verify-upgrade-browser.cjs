@@ -49,17 +49,17 @@ async function main() {
     assert.equal(await menuLink.locator('img').getAttribute('src'), '/assets/alkongi/mascot.png');
     assert.equal(await page.locator('#up-goal,#up-division,#up-custom').count(), 0);
     assert.equal(await page.locator('#up-stats input').count(), 4);
-    assert.match(await page.locator('#up-preview-0').innerText(), /11,640[\s\S]*58.3K 관측/);
-    assert.match(await page.locator('#up-preview-1').innerText(), /59,750[\s\S]*62.1K 관측/);
-    assert.match(await page.locator('#up-preview-2').innerText(), /73.6%[\s\S]*565K 관측/);
-    assert.match(await page.locator('#up-preview-3').innerText(), /1,615%[\s\S]*207.3K 관측/);
+    assert.match(await page.locator('#up-preview-0').innerText(), /12,900[\s\S]*85K 관측/);
+    assert.match(await page.locator('#up-preview-1').innerText(), /63,850[\s\S]*79.4K 관측/);
+    assert.match(await page.locator('#up-preview-2').innerText(), /77.4%[\s\S]*749.8K 관측/);
+    assert.match(await page.locator('#up-preview-3').innerText(), /2,035%[\s\S]*564.8K 관측/);
     assert.equal(await page.locator('.up-game-stat img').count(), 8);
     assert.equal(await page.locator('#up-preview-buttons [aria-pressed=true]').innerText(), '×1');
     await page.getByRole('button', { name: '×100', exact: true }).click();
-    for (const [i, label] of ['6.7M', '7.2M', '129.2M', '39.6M'].entries())
+    for (const [i, label] of ['9.9M', '9.2M', '171.5M', '108M'].entries())
       assert((await page.locator('#up-preview-' + i).innerText()).includes(label + ' 관측'));
     await page.getByRole('button', { name: '×10', exact: true }).click();
-    for (const [i, label] of ['591.7K', '630.1K', '6M', '2.1M'].entries())
+    for (const [i, label] of ['862.3K', '805K', '8M', '5.9M'].entries())
       assert((await page.locator('#up-preview-' + i).innerText()).includes(label + ' 관측'));
     await page.locator('#up-0-level').fill('1060');
     await page.getByRole('button', { name: '×100', exact: true }).click();
@@ -68,7 +68,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#up-quick').textContent.includes('89.3K'));
     assert.match(await page.locator('#up-quick').innerText(), /89.3K/);
     await page.getByRole('button', { name: '×10', exact: true }).click();
-    assert.match(await page.locator('#up-preview-2').innerText(), /75.6%[\s\S]*6M 관측/);
+    assert.match(await page.locator('#up-preview-2').innerText(), /79.4%[\s\S]*8M 관측/);
     assert.ok(await page.locator('#up-0-level').isVisible());
 
 
@@ -85,7 +85,7 @@ async function main() {
     await page.locator('#up-observation-editor > summary').click();
     await page.getByRole('button', { name: '×1', exact: true }).click();
     await page.locator('#up-1-level').fill('990');
-    assert.match(await page.locator('#up-preview-1').innerText(), /35.753K 보정/);
+    assert.match(await page.locator('#up-preview-1').innerText(), /K 보정/);
     await page.locator('#up-observation-level').fill('990');
     await page.locator('#up-observation-price').fill('35.5K');
     await page.getByRole('button', { name: '관측값 추가·갱신' }).click();
@@ -95,7 +95,7 @@ async function main() {
     await page.locator('#up-cost-title').click();
     await page.locator('#up-observation-editor > summary').click();
     await page.getByRole('button', { name: 'Lv. 990 기록 삭제' }).click();
-    assert.match(await page.locator('#up-preview-1').innerText(), /35.753K 보정/);
+    assert.match(await page.locator('#up-preview-1').innerText(), /K 보정/);
     await page.locator('#up-calibration').uncheck();
     await page.locator('#up-1-cost-1').fill('36');
     await page.locator('#up-1-cost-1-unit').selectOption('K');

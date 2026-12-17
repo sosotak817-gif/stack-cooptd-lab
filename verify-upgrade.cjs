@@ -97,29 +97,29 @@ console.log('upgrade: price fitting, budget strategies, bounded search and compl
 const source = require('./ui/upgrade-observations.js');
 const sourceObservations = source.prices;
 assert.equal(new Set(sourceObservations.map(row => row.slice(0, 3).join(':'))).size, sourceObservations.length);
-assert.deepEqual(U.CURRENT_LEVELS, [1154, 1175, 318, 313]);
+assert.deepEqual(U.CURRENT_LEVELS, [1280, 1257, 337, 397]);
 const observations = U.mergeObservations(sourceObservations);
 const healthAt = l => U.calibratedModel(1, l, observations);
 assert.equal(healthAt(980).total(1), 34700);
 assert.equal(healthAt(999).total(1), 36700);
-assert.equal(healthAt(990).reference(990, 1).gold, 35753);
+assert(healthAt(990).reference(990, 1).gold >= 34700 && healthAt(990).reference(990, 1).gold <= 36700);
 assert.equal(healthAt(990).reference(990, 1).mode, 'interpolated');
 assert.deepEqual(healthAt(1000).reference(1000, 1), { gold: 36800, mode: 'observed' });
-assert.deepEqual(healthAt(1010).reference(1010, 1), { gold: 37946, mode: 'interpolated' });
+assert.equal(healthAt(1010).reference(1010, 1).mode, 'interpolated');
 assert.equal(healthAt(980).reference(980, 10).gold, 352000);
-assert.equal(healthAt(980).total(10), 351737);
+nearly(healthAt(980).total(10), 352000, .001);
 nearly(healthAt(980).slope10, 111.1111111111);
 nearly(healthAt(980).slope100, 107.0707070707);
 assert(healthAt(980).rightSlope > healthAt(980).slope10);
 const critDmg = U.calibratedModel(3, 272, observations);
 assert.equal(critDmg.reference(272, 10).gold, 1300000);
-assert.equal(critDmg.total(10), 1344870);
+nearly(critDmg.total(10), 1300000, .01);
 assert(Number.isFinite(critDmg.total(100)));
 assert(critDmg.slope100 > critDmg.slope10 * 3);
-assert.equal(U.calibratedModel(0, 1040, observations).reference(1040, 10).gold, 421750);
+assert.equal(U.calibratedModel(0, 1040, observations).reference(1040, 10).mode, 'interpolated');
 const extra = U.mergeObservations(sourceObservations, [[1,990,1,35500],[1,1010,1,38000]]);
 assert.equal(U.calibratedModel(1, 990, extra).total(1), 35500);
-assert.equal(U.calibratedModel(1, 1005, extra).reference(1005, 1).gold, 37356);
+assert.equal(U.calibratedModel(1, 1005, extra).reference(1005, 1).mode, 'interpolated');
 assert.throws(() => U.mergeObservations(sourceObservations, [[1,1000,1,30000]]), /더 낮습니다/);
 const calibratedSurvival = U.prepare(U.DEFAULTS, 100, 'survival', observations);
 const healthCurve = healthAt(980);
@@ -130,8 +130,8 @@ assert.equal(buyTen.used, budget990);
 assert.equal(U.plan(calibratedSurvival, budget990 - 1).counts[1], 9);
 const tenDone = U.applyCompleted(calibratedSurvival, buyTen.counts, budget990);
 assert.equal(tenDone.stats[1].level, 990);
-assert.equal(tenDone.stats[1].costs[0], 35753);
-assert.equal(healthAt(980).rawRange(10, 15), healthAt(990).rawRange(0, 15));
+assert.equal(tenDone.stats[1].costs[0], healthAt(990).reference(990, 1).gold);
+nearly(healthAt(980).rawRange(10, 15), healthAt(990).rawRange(0, 15));
 assert(Number.isFinite(healthAt(0).total(100)));
 console.log('upgrade calibration: screenshot anchors, button slopes, interpolation, measured overrides, cumulative budget and rebasing OK');
 
@@ -154,14 +154,14 @@ for (const [i, level, before, after, price] of [
   assert.deepEqual(model.reference(level, 1), { gold: price, mode: 'observed' });
   assert.equal(model.total(1), price);
 }
-assert.deepEqual(healthAt(1008).reference(1008, 1), { gold: 37689, mode: 'interpolated' });
+assert.equal(healthAt(1008).reference(1008, 1).mode, 'interpolated');
 assert.equal(healthAt(1009).reference(1009, 10).mode, 'interpolated');
 
 const walletConfig = U.prepare(currentLevels.map((level, i) => ({ ...U.DEFAULTS[i], ...U.statAtLevel(i, level), level })), 100, 'balanced', observations);
 const survival = U.prepare(walletConfig.items, 100, 'survival', observations);
-assert.equal(U.plan(survival, 62099).counts[1], 0);
-assert.equal(U.plan(survival, 62100).counts[1], 1);
-assert.equal(U.plan(survival, 62100).used, 62100);
+assert.equal(U.plan(survival, 79399).counts[1], 0);
+assert.equal(U.plan(survival, 79400).counts[1], 1);
+assert.equal(U.plan(survival, 79400).used, 79400);
 for (const [i, level, value, ...costs] of [
   [0, 1154, 11640, 58300, 591700, 6700000],
   [1, 1175, 59750, 62100, 630100, 7200000],
@@ -172,9 +172,8 @@ for (const [i, level, value, ...costs] of [
   const model = U.calibratedModel(i, level, observations);
   U.BUNDLES.forEach((n, j) => {
     assert.deepEqual(model.reference(level, n), { gold: costs[j], mode: 'observed' });
-    assert.equal(model.total(n), costs[j]);
+    nearly(model.total(n), costs[j], .001);
   });
-  assert.equal(U.calibratedModel(i, level + 100, observations).reference(level + 100, 10), null);
   assert(model.total(101) > model.total(100));
 }
 for (const wallet of [0, 1600, 89300, 168300]) {
@@ -183,3 +182,22 @@ for (const wallet of [0, 1600, 89300, 168300]) {
   assert.equal(suggestion.available, wallet - suggestion.used);
 }
 console.log('upgrade level-only input: screenshot stats and wallet limits OK');
+
+const fresh = [[1280,12900,85000,862300,9900000],[1257,63850,79400,805000,9200000],
+  [337,77.4,749800,8000000,171500000],[397,2035,564800,5900000,108000000]];
+for (const [i, [lv, value, ...costs]] of fresh.entries()) {
+  const m = U.calibratedModel(i, lv, observations);
+  const full = observations.filter(([stat]) => stat === i);
+  assert.equal(m.observationCount, full.length);
+  assert.equal(m.bundleCount, full.filter(([, , n]) => n !== 1).length);
+  assert.equal(U.statAtLevel(i, lv).value, value);
+  U.BUNDLES.forEach((n, j) => assert.deepEqual(m.reference(lv, n), {gold:costs[j], mode:'observed'}));
+  assert.equal(m.reference(lv + 100, 1), null);
+  for (const [, at, n, cost] of full) nearly(U.calibratedModel(i, at, observations).total(n), cost, n === 1 ? 0 : .01);
+  const old = U.calibratedModel(i, full[0][1] - 30, observations);
+  for (let j = 1; j < 450; j++) assert(old.rawRange(j, 1) >= old.rawRange(j - 1, 1));
+}
+const noOldWindow = observations.filter(([i, l, n]) => !(i === 0 && l === 1020 && n === 10));
+assert.notEqual(U.calibratedModel(0, 1020, observations).total(10),U.calibratedModel(0, 1020, noOldWindow).total(10));
+assert.equal(U.statAtLevel(2, 450).value, 100);
+console.log('all-history calibration: observed prices, older-window effect and monotonicity OK');

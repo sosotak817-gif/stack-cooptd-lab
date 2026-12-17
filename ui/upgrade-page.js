@@ -141,7 +141,7 @@
     renderPreview();
     $('up-costs').hidden = pricesAuto;
     $('up-price-guide').textContent = pricesAuto
-      ? '×1 관측값이 둘 이상이면 사이를 선형으로 연결합니다. 관측이 부족하면 기준 ×1·×10·×100 합계로 구간별 증가폭을 유추합니다. 예산은 ×1 가격을 합산하며, 버튼별 표시 가격과는 조금 다를 수 있습니다.'
+      ? '이전과 최신 ×1·×10·×100 관측을 함께 반영해 레벨별 비용을 추정합니다. 버튼 관측가는 그대로 표시하고, 예산은 추정한 1회 비용을 합산합니다. 관측 범위 밖은 외삽입니다.'
       : '현재 레벨에 해당하는 1회·10회·100회 가격을 직접 입력하세요. 예: 1.1M, 257K. 기존 수동 모델로 계산합니다.';
     $('up-strategy-note').textContent = notes[$('up-strategy').value];
     estimates.forEach((flags, i) => { $('up-est-' + i).hidden = !flags.some(Boolean); });
@@ -321,13 +321,15 @@
       '<section class="up-tile up-s' + i + '"><h3>' + U.STATS[i] + '</h3>'
       + (model.calibrated
         ? '<p>×1 관측 ' + (model.firstLevel === model.lastLevel ? 'Lv. ' + model.firstLevel : 'Lv. ' + model.firstLevel + '–' + model.lastLevel)
-          + (model.latestFit
+          + (model.historicalFit
+            ? '<br>전체 관측 ' + model.observationCount + '건 (묶음 ' + model.bundleCount + '건) 반영'
+            : model.latestFit
             ? '<br>최신 ×10·×100 기준 추정 증가폭: ' + number.format(model.projectionStartSlope) + ' / ' + number.format(model.rightSlope) + '골드/레벨'
             : '<br>기준 ×10 / ×100에서 유추한 증가폭: ' + number.format(model.slope10) + ' / ' + number.format(model.slope100) + '골드/레벨') + '</p>'
         : '<p>' + (model.split ? '1~10회 / 11회 이후' : '단일 지수') + ' · 레벨당 ' + model.rates.map(x => pct(Math.expm1(x))).join(' / ') + '</p>')
       + model.samples.map(({ n, observed, estimate, error, referenceMode }, j) =>
         '<p>' + n + '회 ' + (observed === undefined ? '비교 관측 없음' :
-          (model.calibrated ? (referenceMode === 'observed' ? '사진 표시 ' : '사진 선형 보정 ') : estimated?.[j] ? '이전 추정 ' : '입력 ') + gold(observed))
+          (model.calibrated ? (referenceMode === 'observed' ? '사진 표시 ' : '같은 버튼의 선형 비교값 ') : estimated?.[j] ? '이전 추정 ' : '입력 ') + gold(observed))
         + '<br>예산 계산 ' + gold(estimate) + (error === null ? '' : ' (' + pct(error) + ')') + '</p>').join('')
       + (model.inconsistent ? '<p class="up-warn">입력값이 일관된 상승 비용과 맞지 않아 근사했습니다. 게임 수치를 다시 확인해 주세요.</p>' : '') + '</section>').join('') + '</div></details>';
   }
