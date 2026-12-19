@@ -82,3 +82,13 @@ html.lab-dark .unit-top-panel{padding:20px!important}.unit-top-panel .unit-compa
 #unit-altar-dialog{width:min(680px,calc(100vw - 28px));max-height:85dvh;overflow:auto;background:#142438;color:#d0deef;border:1px solid #3a526e;border-radius:18px;padding:24px}#unit-altar-dialog::backdrop{background:#030b18b8}#unit-altar-fields section{padding:16px 0;border-top:1px solid #3a526e}#unit-altar-fields label{display:grid;gap:8px}#unit-altar-fields select{width:100%}.unit-altar-actions{display:flex;gap:10px;justify-content:flex-end}#unit-altar-open{max-width:100%;white-space:normal;color:#67e8c3}@media(max-width:600px){#unit-altar-dialog{padding:16px}.unit-altar-actions{flex-wrap:wrap}}
 
 #unit-altar-dialog .unit-compare-heading{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}#unit-altar-dialog h2{margin:0;font-size:20px}#unit-altar-dialog button,#unit-altar-dialog select,#unit-altar-dialog input{background:#0d1b2c;color:#d0deef;border:1px solid #3a526e;border-radius:9px}#unit-altar-dialog button{padding:10px 14px}#unit-altar-dialog select{padding:12px}#unit-altar-dialog .unit-controls:empty{display:none}#unit-altar-apply{background:#67e8c3!important;border-color:#67e8c3!important;color:#0d1b2c!important;font-weight:700}#unit-altar-dialog p{font-size:13px;line-height:1.6}#unit-altar-dialog .unit-altar-actions{margin-top:16px}
+
+/* Only the highest-DPS comparison result(s) receive the gold treatment. */
+#unit-gem-comparison .unit-combo.best,
+#unit-gem-comparison .unit-comparison-nav>.combo-nav-item.best{background:#fff4d5;border-color:#ad7c24;box-shadow:inset 0 0 0 1px #ad7c2440}
+html.lab-dark body #unit-gem-comparison .unit-combo.best,
+html.lab-dark body #unit-gem-comparison .unit-comparison-nav>.combo-nav-item.best{background:#33291a;border-color:#c39b51;box-shadow:inset 0 0 0 1px #c39b5140}
+#unit-gem-comparison .combo-winner-badge{display:inline-flex;width:max-content;vertical-align:middle;align-items:center;gap:4px;margin-inline-start:6px;padding:2px 6px;border-radius:999px;background:#f5d181;color:#3a260a;font-size:11px;font-weight:800;line-height:1.3;letter-spacing:0;white-space:nowrap}
+#unit-gem-comparison .combo-winner-badge svg{width:13px;height:13px;fill:currentColor;flex:none}
+#unit-gem-comparison .combo-nav-item.best .combo-jump{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 5px}
+#unit-gem-comparison .combo-jump .combo-winner-badge{margin-inline-start:0}
