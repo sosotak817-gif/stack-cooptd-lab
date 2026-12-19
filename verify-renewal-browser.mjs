@@ -25,12 +25,22 @@ try{for(const width of [320,390,1366]){
 
  assert.match(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage),/deepsea-full/);
  assert.equal(await p.locator('html').getAttribute('data-site-theme'),'stack-default');
- if(width===1366){
+ if(width===1366||width===390){
+  if(width===390)await p.locator('.lab-mobile-menu').click();
   await p.getByRole('button',{name:'사이트 테마',exact:true}).click();
   await p.getByRole('radio',{name:/크리스마스/}).check();
   assert.match(await p.locator('.renew-home-hero').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/christmas.webp/);
+  const backdrop=()=>p.evaluate(()=>{const style=getComputedStyle(document.body,'::before');return {image:style.backgroundImage,position:style.position,pointerEvents:style.pointerEvents};});
+  for(const route of ['','units/','stages/']){
+   await p.goto(base+'/'+route);assert.equal(await p.locator('html').getAttribute('data-site-theme'),'christmas');
+   const art=await backdrop();assert.match(art.image,/christmas\.webp/);assert.equal(art.position,'fixed');assert.equal(art.pointerEvents,'none');
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   if(process.env.XMAS_CAPTURE_DIR)await p.screenshot({path:process.env.XMAS_CAPTURE_DIR+'/'+width+'-'+(route.replace('/','')||'home')+'.png'});
+  }
+  await p.goto(base+'/');
   await p.reload();assert.equal(await p.locator('html').getAttribute('data-site-theme'),'christmas');
   await p.goto(base+'/units/');assert.equal(await p.locator('html').getAttribute('data-site-theme'),'christmas');
+  if(width===390)await p.locator('.lab-mobile-menu').click();
   await p.getByRole('button',{name:'사이트 테마',exact:true}).click();
   await p.getByRole('radio',{name:/스택연구소 기본/}).check();
   await p.goto(base+'/');assert.equal(await p.locator('html').getAttribute('data-site-theme'),'stack-default');

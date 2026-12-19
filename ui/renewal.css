@@ -210,6 +210,20 @@ html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .rene
 html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .renew-primary{
  background:var(--theme-accent)!important;border-color:var(--theme-accent)!important;color:var(--theme-bg)!important;
 }
+/* Keep the winter art behind the full workspace, including Safari's narrow viewport. */
+html.lab-dark[data-site-theme="christmas"] body{
+ isolation:isolate;background:var(--theme-bg);
+}
+html.lab-dark[data-site-theme="christmas"] body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,#0c1918e8 0%,#0e1d1abd 42%,#101d1aa6 73%,#101d1a78 100%),url("/assets/themes/christmas.webp") center 55% / cover no-repeat;
+}
+@media(max-width:760px){
+ html.lab-dark[data-site-theme="christmas"] body::before{
+  background-image:linear-gradient(180deg,#0c1918ef 0%,#0e1d1ad1 35%,#101d1ab0 74%,#101d1a92 100%),url("/assets/themes/christmas.webp");
+  background-position:center,76% center;
+ }
+}
 html.lab-dark[data-site-theme="christmas"] body .renew-home-hero{
  position:relative;isolation:isolate;overflow:hidden;
  background:#122421;border-color:var(--theme-line);
