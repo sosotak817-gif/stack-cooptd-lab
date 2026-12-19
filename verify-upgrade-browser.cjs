@@ -38,7 +38,7 @@ async function main() {
     await page.goto(base + '/');
     const homeLink = page.locator('.dashboard-tools a[href="/upgrade/"]');
     assert.match(await homeLink.innerText(), /\(베타\)/);
-    assert.equal(await homeLink.locator('img').getAttribute('src'), '/assets/alkongi/mascot.png');
+    assert.equal(await homeLink.locator('img').getAttribute('src'), '/assets/alkongi/home-face.png');
     await homeLink.click();
     await page.waitForURL('**/upgrade/');
     await page.locator('#up-results h2').first().waitFor();
@@ -81,6 +81,7 @@ async function main() {
     await page.getByRole('button', { name: '☰ 메뉴' }).click();
     assert.equal(await page.locator('.lab-sidebar a[aria-current="page"]').isVisible(), true);
     await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'비용 기록',exact:true}).click();
     await page.locator('#up-cost-title').click();
     await page.locator('#up-observation-editor > summary').click();
     await page.getByRole('button', { name: '×1', exact: true }).click();
@@ -102,6 +103,7 @@ async function main() {
     assert.match(await page.locator('#up-preview-1').innerText(), /36K/);
     await page.locator('#up-calibration').check();
 
+    await page.getByRole('button',{name:'계획',exact:true}).click();
     await fit(320);
     await page.locator('#up-wallet').evaluate(input => {
       const clip = new DataTransfer();
@@ -113,7 +115,7 @@ async function main() {
     await page.getByRole('button', { name: '계산하기' }).click();
     await page.reload();
     assert.equal(await page.locator('#up-wallet').inputValue(), '12.5');
-    assert.match(await page.locator('#up-quick').innerText(), /12.5M/);
+    assert.match(await page.locator('#up-quick').textContent(), /12.5M/);
     assert.equal(await page.locator('.up-steps, [data-plan-order="full"]').count(), 0);
     await page.locator('#up-cap').fill('200');
     await page.getByRole('button', { name: '계산하기' }).click();
@@ -127,6 +129,7 @@ async function main() {
     const afterLevels = await page.locator('input[id$="-level"]').evaluateAll(fields => fields.map(x => Number(x.value)));
     assert(afterLevels.some((n, i) => n > beforeLevels[i]));
     assert.match(await page.locator('#up-status').innerText(), /완료한 강화/);
+    await page.getByRole('button',{name:'비용 기록',exact:true}).click();
     await page.locator("#up-calibration").uncheck();
     assert(await page.locator('.up-warn[id^=up-est-]:visible').count() > 0);
     await page.locator("#up-calibration").check();

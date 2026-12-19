@@ -102,3 +102,25 @@ html.lab-dark[data-site-theme="ice-knight"] body .renewal-units .renew-tabs butt
 .renew-empty>p{margin:0 0 7px}
 html:not(.lab-dark) .renew-tabs>button{border:0;border-radius:0;border-bottom:1px solid var(--renew-line);background:transparent;color:#d8cbd8;padding:8px 3px}
 html:not(.lab-dark) .renew-tabs>button[aria-current=true]{border-color:var(--renew-gold);color:var(--renew-gold)}
+.renew-beta{display:block;color:#d8b7a1;font-size:8px;line-height:1.1;margin-top:1px}
+@media(max-width:600px){
+ html.lab-dark body.equipment-page .renew-tabs{margin-block:0 4px;top:51px}
+ html.lab-dark body.equipment-page .renew-tabs button{min-height:30px;font-size:12px;line-height:1.15;padding:1px 3px}
+ html.lab-dark body.equipment-page .up-wrap :is(.eq-inputs,.eq-recommendation,.as-enemies){padding:6px}
+ html.lab-dark body.equipment-page .up-wrap .eq-result-head{margin-bottom:3px}
+ html.lab-dark body.equipment-page #eq-results{margin-block:5px 0}
+ html.lab-dark body.equipment-page #eq-tracks{margin-top:4px}
+ html.lab-dark body.equipment-page .eq-track{padding:4px}
+ html.lab-dark body.equipment-page .eq-track .up-grid{margin-top:3px}
+ html.lab-dark body.equipment-page .as-enemies{gap:4px}
+ html.lab-dark body.equipment-page #as-form{gap:5px}
+ html.lab-dark body.alkongi-stage .up-feature-tabs{margin-bottom:4px}
+ html.lab-dark body.alkongi-stage .up-feature-tabs a{padding:3px 7px;font-size:11px}
+}
+@media(max-width:360px){
+ html.lab-dark body.equipment-page .up-wrap :is(.eq-intro h1,.eq-intro p){line-height:1.14}
+ html.lab-dark body.equipment-page .up-wrap .eq-track .eq-pick-button{min-height:36px}
+ html.lab-dark body.equipment-page .up-wrap :is(.eq-inputs,.as-enemies) :is(input,select){min-height:31px}
+ html.lab-dark body.equipment-page .up-wrap .eq-progress{line-height:1.14}
+ html.lab-dark body.equipment-page .up-wrap .eq-intro{margin-bottom:2px}
+}

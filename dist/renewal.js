@@ -34,7 +34,7 @@ const plan={
  '/diagnosis':{groups:[view('results','진단','#journey-results'),view('failure','실패 구간','#journey-results'),view('conditions','조건',()=>[section('#journey-start'),...js('.journey-help,.growth-basis')()])],start:'conditions',react:'#journey-results',ready:()=>Boolean(q('#journey-baseline')),switchTo:'results'},
  '/guide':{groups:[view('next','다음 할 일',dataView('next')),view('roadmap','단계별 로드맵',dataView('roadmap')),view('terms','용어',dataView('terms'))]},
  '/decks':{groups:[view('board','공략 목록','#community-board,#guide-preview'),view('library','내 공략',mainPanels(['#guide-library'])),view('write','작성','#guide-editor')],triggers:[['[data-renew-guide-write]','write']]},
- '/upgrade':{groups:[view('upgrade','강화',()=>[q('#up-quick'),q('#up-next'),...mainPanels(['#up-gold-title','#up-stats-title'])()]),view('plan','계획',mainPanels(['#up-plan-title'])),view('costs','비용 기록',mainPanels(['#up-cost-title']))]},
+ '/upgrade':{groups:[view('upgrade','강화',()=>[q('#up-quick'),q('#up-next'),...mainPanels(['#up-gold-title','#up-stats-title'])()]),view('plan','계획',mainPanels(['#up-gold-title','#up-plan-title'])),view('costs','비용 기록',mainPanels(['#up-stats-title','#up-cost-title']))]},
  '/equipment':{groups:[view('recommend','추천','#eq-results,.eq-inputs'),view('equipment','장비','.eq-inputs'),click('rates','확률','[data-eq-dialog="eq-rates"]')],start:'recommend'},
  '/alkongi-stage':{groups:[view('results','판정','.as-result'),view('monsters','몬스터','.as-enemies,.as-result'),click('assumptions','전투 가정','#as-open')],start:'monsters'},
  '/dealer-tiers':{groups:[view('ranking','집계',mainPanels(['#dealer-tier-board'])),view('vote','투표','#vote-editor'),view('mine','내 기록','#renew-vote-history')],query:{vote:'vote'}},
