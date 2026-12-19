@@ -57,9 +57,10 @@ async function main() {
     await cards.nth(1).locator('.combo-winner-badge').waitFor();
     assert.equal(await badges.count(),1);
     assert.equal(await badges.first().innerText(),'1위');
+    assert.match(await badges.first().evaluate(b=>getComputedStyle(b).backgroundImage),/linear-gradient/);
     assert.equal(await badges.first().locator('svg[aria-hidden=true]').count(),1);
-    assert.notEqual(await cards.nth(1).evaluate(card=>getComputedStyle(card).backgroundColor),
-      await cards.nth(0).evaluate(card=>getComputedStyle(card).backgroundColor));
+    assert.notEqual(await cards.nth(1).evaluate(card=>getComputedStyle(card).backgroundImage),
+      await cards.nth(0).evaluate(card=>getComputedStyle(card).backgroundImage));
     const captureDir = process.env.GEM_COMPARISON_SCREENSHOTS;
     if (captureDir) {
       fs.mkdirSync(captureDir,{recursive:true});
@@ -73,8 +74,8 @@ async function main() {
     await nav.getByRole('button',{name:'조합 B · 1위 비교 카드로 이동',includeHidden:true}).waitFor({state:'attached'});
     await cards.nth(1).locator('.combo-winner-badge').waitFor();
     assert.equal(await nav.locator('.combo-nav-item.best').count(),1);
-    assert.notEqual(await nav.locator('.combo-nav-item.best').evaluate(card=>getComputedStyle(card).backgroundColor),
-      await nav.locator('.combo-nav-item').first().evaluate(card=>getComputedStyle(card).backgroundColor));
+    assert.notEqual(await nav.locator('.combo-nav-item.best').evaluate(card=>getComputedStyle(card).backgroundImage),
+      await nav.locator('.combo-nav-item').first().evaluate(card=>getComputedStyle(card).backgroundImage));
     await compare([40,20,40]);
     await cards.nth(2).getByText('공동 1위',{exact:true}).waitFor();
     assert.equal(await badges.count(),2);
