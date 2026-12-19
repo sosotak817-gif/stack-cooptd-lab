@@ -4,6 +4,40 @@ for(const trigger of all('[data-renew-open]')){
  const dialog=document.getElementById(trigger.dataset.renewOpen);
  if(dialog?.showModal)trigger.addEventListener('click',()=>dialog.showModal());
 }
+// Decorative winter motion shares the page backdrop, never the controls.
+if(window===window.top){
+ const html=document.documentElement,preference='stack-lab-winter-motion-v1';
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let layer,toggle,disabled=false;
+ try{disabled=localStorage.getItem(preference)==='off';}catch{}
+ function winter(){
+  const active=html.dataset.siteTheme==='christmas';
+  if(active&&!layer){
+   layer=document.createElement('div');layer.className='renew-winter-motion';layer.setAttribute('aria-hidden','true');
+   for(let i=0;i<24;i++){
+    const flake=document.createElement('i');flake.className='renew-snowflake';
+    flake.style.cssText='--left:'+((i*37+5)%100)+'%;--size:'+(2+i%4)+'px;--fall:'+(13+i%8*2)+'s;--delay:-'+((i*7+1)%20)+'s;--drift:'+(-32+i%7*11)+'px;--alpha:'+(0.24+i%4*.11);
+    layer.append(flake);
+   }
+   layer.append(Object.assign(document.createElement('i'),{className:'renew-shooting-star'}));
+   document.body.prepend(layer);
+  }else if(!active&&layer){layer.remove();layer=null;}
+  if(layer)layer.hidden=disabled||motion.matches;
+  if(toggle){toggle.hidden=!active;toggle.disabled=motion.matches;toggle.setAttribute('aria-pressed',String(!disabled&&!motion.matches));}
+ }
+ function mountMotionToggle(){
+  const toolbar=q('#lab-theme-dialog .lab-theme-toolbar');if(!toolbar)return;
+  toggle=document.createElement('button');toggle.type='button';toggle.className='renew-winter-toggle';
+  toggle.textContent='눈·별똥별 효과';
+  toggle.addEventListener('click',()=>{disabled=!disabled;try{localStorage.setItem(preference,disabled?'off':'on');}catch{}winter();});
+  toolbar.append(toggle);winter();
+ }
+ if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',mountMotionToggle,{once:true});else mountMotionToggle();
+ new MutationObserver(winter).observe(html,{attributes:true,attributeFilter:['data-site-theme']});
+ motion.addEventListener('change',winter);
+ window.addEventListener('storage',e=>{if(e.key===preference){disabled=e.newValue==='off';winter();}});
+ winter();
+}
 const recentLink=q('#renew-recent-link');
 if(recentLink){
  const routes={research:['/research/','원클릭 분석'],growth:['/growth/','성장 비교'],diagnosis:['/diagnosis/','스테이지 진단']};

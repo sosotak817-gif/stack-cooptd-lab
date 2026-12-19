@@ -224,6 +224,28 @@ html.lab-dark[data-site-theme="christmas"] body::before{
   background-position:center,76% center;
  }
 }
+/* A small transform-only overlay between the background and workspace. */
+.renew-winter-motion{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.renew-winter-motion[hidden],.renew-winter-toggle[hidden]{display:none!important}
+.renew-snowflake{
+ position:absolute;left:var(--left);top:0;width:var(--size);height:var(--size);border-radius:50%;
+ background:#f3fcfa;opacity:var(--alpha);animation:renew-snowfall var(--fall) linear var(--delay) infinite;
+}
+@keyframes renew-snowfall{from{transform:translate3d(0,-16px,0)}to{transform:translate3d(var(--drift),calc(100vh + 12px),0)}}
+.renew-shooting-star{
+ position:absolute;left:71%;top:12%;width:65px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,#fff6dc 0%,#e8c28099 26%,transparent 98%);box-shadow:0 0 4px #fae2b140;
+ opacity:0;animation:renew-meteor 23s linear 2s infinite;
+}
+@keyframes renew-meteor{
+ 0%,15%{opacity:0;transform:translate3d(18vw,-14vh,0) rotate(-29deg)}
+ 16.5%{opacity:.72}
+ 21%,100%{opacity:0;transform:translate3d(-28vw,13vh,0) rotate(-29deg)}
+}
+html.lab-dark body #lab-theme-dialog .renew-winter-toggle{min-height:40px;margin:6px 0 0}
+html.lab-dark body #lab-theme-dialog .renew-winter-toggle[aria-pressed=true]{border-color:var(--theme-accent);color:var(--theme-accent)}
+@media(max-width:760px){.renew-snowflake:nth-child(n+17){display:none}.renew-shooting-star{width:49px}}
+@media(prefers-reduced-motion:reduce){.renew-winter-motion{display:none!important}.renew-winter-motion>*{animation:none!important}}
 html.lab-dark[data-site-theme="christmas"] body .renew-home-hero{
  position:relative;isolation:isolate;overflow:hidden;
  background:#122421;border-color:var(--theme-line);

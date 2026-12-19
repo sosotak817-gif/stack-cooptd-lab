@@ -34,6 +34,11 @@ try{for(const width of [320,390,1366]){
   for(const route of ['','units/','stages/']){
    await p.goto(base+'/'+route);assert.equal(await p.locator('html').getAttribute('data-site-theme'),'christmas');
    const art=await backdrop();assert.match(art.image,/christmas\.webp/);assert.equal(art.position,'fixed');assert.equal(art.pointerEvents,'none');
+   const weather=p.locator('.renew-winter-motion');
+   assert(await weather.isVisible());assert.equal(await weather.getAttribute('aria-hidden'),'true');
+   assert.equal(await weather.evaluate(n=>getComputedStyle(n).pointerEvents),'none');
+   assert.equal(await weather.locator('.renew-snowflake:visible').count(),width===390?16:24);
+   assert.equal(await weather.locator('.renew-shooting-star').evaluate(n=>getComputedStyle(n).animationName),'renew-meteor');
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    if(process.env.XMAS_CAPTURE_DIR)await p.screenshot({path:process.env.XMAS_CAPTURE_DIR+'/'+width+'-'+(route.replace('/','')||'home')+'.png'});
   }
@@ -42,6 +47,14 @@ try{for(const width of [320,390,1366]){
   await p.goto(base+'/units/');assert.equal(await p.locator('html').getAttribute('data-site-theme'),'christmas');
   if(width===390)await p.locator('.lab-mobile-menu').click();
   await p.getByRole('button',{name:'사이트 테마',exact:true}).click();
+  const toggle=p.getByRole('button',{name:'눈·별똥별 효과'});
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+  await p.reload();assert(!(await p.locator('.renew-winter-motion').isVisible()));
+  if(width===390)await p.locator('.lab-mobile-menu').click();
+  await p.getByRole('button',{name:'사이트 테마',exact:true}).click();
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+  await p.emulateMedia({reducedMotion:'reduce'});assert(!(await p.locator('.renew-winter-motion').isVisible()));
+  await p.emulateMedia({reducedMotion:'no-preference'});
   await p.getByRole('radio',{name:/스택연구소 기본/}).check();
   await p.goto(base+'/');assert.equal(await p.locator('html').getAttribute('data-site-theme'),'stack-default');
   assert.match(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage),/deepsea-full/);
