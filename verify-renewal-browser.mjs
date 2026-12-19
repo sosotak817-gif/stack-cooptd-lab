@@ -24,6 +24,19 @@ try{for(const width of [320,390,1366]){
  assert.match(await chart.locator('desc').textContent(),/2026-12-20 59명/);
 
  assert.match(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage),/deepsea-full/);
+ assert.equal(await p.locator('html').getAttribute('data-site-theme'),'stack-default');
+ if(width===1366){
+  await p.getByRole('button',{name:'사이트 테마',exact:true}).click();
+  await p.getByRole('radio',{name:/크리스마스/}).check();
+  assert.match(await p.locator('.renew-home-hero').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/christmas.webp/);
+  await p.reload();assert.equal(await p.locator('html').getAttribute('data-site-theme'),'christmas');
+  await p.goto(base+'/units/');assert.equal(await p.locator('html').getAttribute('data-site-theme'),'christmas');
+  await p.getByRole('button',{name:'사이트 테마',exact:true}).click();
+  await p.getByRole('radio',{name:/스택연구소 기본/}).check();
+  await p.goto(base+'/');assert.equal(await p.locator('html').getAttribute('data-site-theme'),'stack-default');
+  assert.match(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage),/deepsea-full/);
+ }
+
  await p.getByRole('button',{name:'전체 기능',exact:true}).click();await p.locator('#renew-all-tools[open]').waitFor();await p.keyboard.press('Escape');
 
  await p.goto(base+'/units/');

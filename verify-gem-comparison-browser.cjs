@@ -68,6 +68,16 @@ async function main() {
     assert.equal(await cards.first().locator('h3').innerText(),'A. 전투 각성 군단');
     assert.equal(await cards.first().locator('h3').getAttribute('title'),'A. 전투의 보석 · 각성의 보석 · 군단의 보석');
     assert.equal(await frame.locator('.combo-jump').first().innerText(),'A. 전투 각성 군단');
+    const battleSlot=cards.first().getByRole('button',{name:/보석 1 변경 · 전투/});
+    await battleSlot.hover();
+    const tooltip=frame.locator('#gem-item-info:visible');
+    await tooltip.getByText('전투의 보석',{exact:true}).waitFor();
+    assert.match(await tooltip.locator('.gem-info-effect.selected').innerText(),/SSS[\s\S]*공격력/);
+    await battleSlot.click();
+    await frame.getByRole('dialog',{name:'일반 보석 선택'}).waitFor();
+    assert.equal(await tooltip.count(),0,'click should open the picker, not pin the tooltip');
+    await frame.getByRole('button',{name:'보석 선택 닫기',exact:true}).click();
+
     await selectGem(2,'glacier');
     assert.equal(await cards.first().locator('h3').innerText(),'A. 전투 각성 빙하');
     await selectGem(2,'legion');

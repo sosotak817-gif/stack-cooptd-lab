@@ -71,9 +71,9 @@ html.lab-dark .renewal-home .dashboard-tools .tool-tile>div{flex:none;max-width:
 .renew-tabs{top:51px}
 html.lab-dark .renew-sheet{margin:auto auto 0;width:100%;border-radius:16px 16px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 }
-html.lab-dark[data-site-theme="ice-knight"] body .renewal-home .dashboard-tools .tool-tile{background:var(--renew-panel)!important;border-color:var(--renew-line)!important}
-html.lab-dark[data-site-theme="ice-knight"] body .renewal-units .renew-tabs button{background:transparent!important;border:0!important;border-bottom:1px solid var(--renew-line)!important}
-html.lab-dark[data-site-theme="ice-knight"] body .renewal-units .renew-tabs button[aria-current=true]{border-bottom:2px solid var(--renew-gold)!important;color:var(--renew-gold)!important}
+html.lab-dark[data-site-theme="stack-default"] body .renewal-home .dashboard-tools .tool-tile{background:var(--renew-panel)!important;border-color:var(--renew-line)!important}
+html.lab-dark[data-site-theme="stack-default"] body .renewal-units .renew-tabs button{background:transparent!important;border:0!important;border-bottom:1px solid var(--renew-line)!important}
+html.lab-dark[data-site-theme="stack-default"] body .renewal-units .renew-tabs button[aria-current=true]{border-bottom:2px solid var(--renew-gold)!important;color:var(--renew-gold)!important}
 .renew-combo-more>summary,.renew-unit-help>summary{font-size:12px;color:var(--renew-muted);cursor:pointer}
 @media(max-width:600px){
  html:not(.lab-embedded) .renewal-units .unit-comparison-scroll{overflow:visible}
@@ -124,7 +124,7 @@ html:not(.lab-dark) .renew-tabs>button[aria-current=true]{border-color:var(--ren
  html.lab-dark body.equipment-page .up-wrap .eq-intro{margin-bottom:2px}
 }
 /* Shared scenery only on the default palette; intentional user themes stay intact. */
-html.lab-dark[data-site-theme="ice-knight"] body,html.lab-dark:not([data-site-theme]) body{
+html.lab-dark[data-site-theme="stack-default"] body,html.lab-dark:not([data-site-theme]) body{
  background:linear-gradient(180deg,#0d0c16ed 0%,#14121edc 32%,#171320c4 62%,#14102183 100%),url('/assets/maps/deepsea-full.webp') center 61%/cover no-repeat fixed,#111116;
 }
 html.lab-dark .renew-resume{margin:11px 0 0}
@@ -196,3 +196,29 @@ html.lab-dark .renewal-units .unit-combo>.renew-remove-set:disabled{opacity:.42;
 .unit-fixed-result{min-width:0;width:100%}
 .unit-fixed-row{grid-template-columns:30px minmax(0,1fr)}
 .unit-fixed-dps{font-variant-numeric:tabular-nums}
+/* The refreshed layout is common; each existing palette still owns its colors. */
+html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]){
+ --renew-bg:var(--theme-bg);--renew-panel:var(--theme-panel);--renew-line:var(--theme-line);
+ --renew-gold:var(--theme-accent);--renew-muted:var(--theme-muted);
+}
+html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .renewal-home :is(.tool-tile,.renew-fortune,.renew-visitor,.renew-resume>a){
+ background:var(--theme-panel)!important;border-color:var(--theme-line)!important;color:var(--theme-text)!important;
+}
+html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .renewal-home :is(.renew-kicker,.renew-home-tools-head>span,.renew-fortune-arrow,.renew-resume-copy>small){
+ color:var(--theme-accent);
+}
+html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .renew-primary{
+ background:var(--theme-accent)!important;border-color:var(--theme-accent)!important;color:var(--theme-bg)!important;
+}
+html.lab-dark[data-site-theme="christmas"] body .renew-home-hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:#122421;border-color:var(--theme-line);
+}
+html.lab-dark[data-site-theme="christmas"] body .renew-home-hero::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(90deg,#10241eed 0%,#10241ed6 30%,#10241e18 71%),url("/assets/themes/christmas.webp") right 65% / cover no-repeat;
+}
+html.lab-dark[data-site-theme="christmas"] body .renew-orbit{display:none}
+html.lab-dark[data-site-theme="christmas"] body .renew-visitor :is(.visitor-dot,.visitor-value){fill:var(--theme-accent)}
+html.lab-dark[data-site-theme="christmas"] body .renew-visitor .visitor-line{stroke:var(--theme-accent)}
+html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .renew-slot-button:not(.changed){background:var(--theme-raised)!important;border-color:var(--theme-line)!important}

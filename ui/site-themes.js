@@ -3,6 +3,15 @@
  const key='stack-lab-site-theme-v1',channel='stack-lab-site-theme-v1';
  const themes=[
   {
+    id:'stack-default',
+    name:'스택연구소 기본',
+    description:'심해 맵 · 차콜과 샴페인 골드',
+    hue:273,
+    accent:'#ecd0a3',
+    art:'/assets/maps/deepsea-side.webp',
+    palette:{bg:'#15131a',panel:'#211d28',raised:'#292430',nav:'#19161f',line:'#504553',text:'#f5efed',muted:'#c8bdcb'}
+  },
+  {
     "id": "christmas",
     "name": "크리스마스",
     "description": "눈 덮인 마을 · 금빛 트리",
@@ -153,7 +162,7 @@
 ];
  const previousThemes={midnight:'ice-knight',slate:'ice-knight',forest:'ivy',plum:'clara',mocha:'coin-man'};
  const root=document.documentElement;
- const defaultTheme=themes.find(theme=>theme.id==='ice-knight');
+ const defaultTheme=themes[0];
  function colorize(target,theme){
   const colors={
    bg:'hsl('+theme.hue+' 18% 9%)',
@@ -165,7 +174,7 @@
    muted:'hsl('+theme.hue+' 16% 73%)',
    accent:theme.accent
   };
-  for(const [name,color]of Object.entries(colors))target.style.setProperty('--theme-'+name,color);
+  for(const [name,color]of Object.entries({...colors,...theme.palette}))target.style.setProperty('--theme-'+name,color);
  }
 
  let controls=[],notice=null;
@@ -189,7 +198,7 @@
    frame.contentWindow?.postMessage({channel,theme:selected},location.origin);
   }
  }
- let saved='ice-knight';
+ let saved=defaultTheme.id;
  try{saved=localStorage.getItem(key)||saved;}catch{}
  apply(saved);
  window.addEventListener('storage',event=>{
