@@ -371,7 +371,7 @@
       ['추천 횟수', now.counts.map((n, i) => n ? U.STATS[i] + ' ' + number.format(n) + '회' : '').filter(Boolean).join(' · ') || '없음'],
       ['예상 사용 / 잔여 골드', gold(now.used) + ' / ' + gold(now.available)],
       ['전략 점수 증가', pct(growth(now.score, base.score))]
-    ]) + (saving ? '<p class="up-note"><strong>골드를 모은다면:</strong> ' + (saving.from === 'after' ? '추천대로 강화한 후 남은 골드에서 ' : '지금 강화하지 않고 ') + gold(saving.needed) + '을 더 모으면 다음 고효율 후보인 ' + U.STATS[saving.i] + ' 1회에 도전할 수 있습니다. 기다리기의 장기 우위를 보장하지는 않습니다.</p>' : '')
+    ]) + (saving ? '<p class="up-note"><strong>다음 후보: ' + U.STATS[saving.i] + ' 1회</strong> · ' + (saving.from === 'after' ? '추천 적용 후 ' : '현재 기준 ') + gold(saving.needed) + ' 더 필요</p>' : '')
       + orderDetails('보유 골드 강화 순서 · 완료 체크');
     const capNote = cfg.items[2].originalValue > cfg.cap ? '<p class="up-warn">전투 계산은 입력한 치명타 확률을 설정한 상한으로 제한합니다.</p>' : '';
     const targets = capNote + '<div class="up-grid">' + U.STATS.map((name, i) =>

@@ -222,3 +222,15 @@ html.lab-dark[data-site-theme="christmas"] body .renew-orbit{display:none}
 html.lab-dark[data-site-theme="christmas"] body .renew-visitor :is(.visitor-dot,.visitor-value){fill:var(--theme-accent)}
 html.lab-dark[data-site-theme="christmas"] body .renew-visitor .visitor-line{stroke:var(--theme-accent)}
 html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .renew-slot-button:not(.changed){background:var(--theme-raised)!important;border-color:var(--theme-line)!important}
+
+/* Show the next action first; keep reference text available on demand. */
+.renew-help>summary{cursor:pointer;min-height:30px;align-content:center}
+.renew-help>p{max-width:72ch;line-height:1.55}
+.renew-help>summary:focus-visible{outline:2px solid var(--renew-gold);outline-offset:3px}
+.renew-equipment-ready .eq-toolbar [data-eq-dialog="eq-rates"]{display:none!important}
+#unit-position-status:empty{display:none}
+@media(max-width:380px){
+ html.lab-dark body .mobile-launcher{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html.lab-dark body .mobile-launcher button{min-height:40px;white-space:normal}
+ html.lab-dark body .renew-tabs button{min-width:0;white-space:normal;text-wrap:balance;line-height:1.15;overflow-wrap:break-word}
+}

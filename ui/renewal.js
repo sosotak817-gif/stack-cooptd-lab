@@ -44,10 +44,10 @@ const plan={
  '/units':{groups:[view('compare','비교',dataView('compare')),view('top','TOP 10',dataView('top')),view('fixed','특정 보석',dataView('fixed')),view('conditions','조건',dataView('conditions')),view('guide','도감',dataView('guide'))]},
  '/lab':{make:()=>mobile.matches?[view('field','전장','.studio,.metrics,.mobile-launcher'),zone('settings','덱 설정',()=>[],()=>window.StackLabPanels?.open('mobile-account-dialog')),zone('dps','DPS',()=>[],()=>window.StackLabPanels?.open('mobile-result-dialog')),zone('presets','프리셋',()=>[],()=>window.StackLabPanels?.open('mobile-preset-dialog'))]:board(true)},
  '/giant':{make:()=>mobile.matches?[view('phases','페이즈 결과','.giant-panel'),view('field','전장','.studio,.metrics,.mobile-launcher'),zone('settings','덱 설정',()=>[],()=>window.StackLabPanels?.open('mobile-account-dialog')),zone('dps','상세 DPS',()=>[],()=>window.StackLabPanels?.open('mobile-result-dialog'))]:board(false),start:'phases'},
- '/stages':{groups:[view('results','진행 결과','#stage-results'),view('rounds','라운드별','#stage-results'),view('decks','덱 비교','#stage-results'),view('conditions','조건',()=>[section('#start-stages'), ...child('main > .panel:last-child',document)])],start:'conditions',react:'#stage-results',ready:()=>!!q('.stage-report'),switchTo:'results',triggers:[['#stage-damage-links','rounds']]},
- '/wall':{groups:[view('results','추천','#wall-results'),view('field','배치',mainPanels(['#wall-board'])),view('conditions','조건',mainPanels(['#wall-rules','#wall-pool']))],start:'conditions',react:'#wall-results',ready:()=>Boolean(q('#wall-results')?.children.length),switchTo:'results'},
- '/growth':{groups:[view('results','추천','#journey-results'),view('candidates','후보 비교','#journey-results'),view('conditions','조건',()=>[section('#journey-start'),...js('.journey-help,.growth-basis')()])],start:'conditions',react:'#journey-results',ready:()=>Boolean(q('#journey-baseline')),switchTo:'results'},
- '/diagnosis':{groups:[view('results','진단','#journey-results'),view('failure','실패 구간','#journey-results'),view('conditions','조건',()=>[section('#journey-start'),...js('.journey-help,.growth-basis')()])],start:'conditions',react:'#journey-results',ready:()=>Boolean(q('#journey-baseline')),switchTo:'results'},
+ '/stages':{groups:[view('results','진행 결과','#stage-results'),view('rounds','라운드별','#stage-results'),view('decks','덱 비교','#stage-results'),view('conditions','조건',()=>[section('#start-stages'), q('#renew-stage-help'),q('#renew-stage-other')])],start:'conditions',react:'#stage-results',ready:()=>!!q('.stage-report'),switchTo:'results',triggers:[['#stage-damage-links','rounds']]},
+ '/wall':{groups:[view('results','추천','#wall-results'),view('field','배치',mainPanels(['#wall-board'])),view('conditions','조건',()=>[...mainPanels(['#wall-rules','#wall-pool'])(),q('#renew-wall-help')])],start:'conditions',react:'#wall-results',ready:()=>Boolean(q('#wall-results')?.children.length),switchTo:'results'},
+ '/growth':{groups:[view('results','추천','#journey-results'),view('candidates','후보 비교','#journey-results'),view('conditions','조건',()=>[section('#journey-start'),...js('#saved-description,.journey-help,.growth-basis')().map(n=>n.id==='saved-description'?n.closest('section'):n)])],start:'conditions',react:'#journey-results',ready:()=>Boolean(q('#journey-baseline')),switchTo:'results'},
+ '/diagnosis':{groups:[view('results','진단','#journey-results'),view('failure','실패 구간','#journey-results'),view('conditions','조건',()=>[section('#journey-start'),...js('#saved-description,.journey-help,.growth-basis')().map(n=>n.id==='saved-description'?n.closest('section'):n)])],start:'conditions',react:'#journey-results',ready:()=>Boolean(q('#journey-baseline')),switchTo:'results'},
  '/guide':{groups:[view('next','다음 할 일',dataView('next')),view('roadmap','단계별 로드맵',dataView('roadmap')),view('terms','용어',dataView('terms'))]},
  '/decks':{groups:[view('board','공략 목록','#community-board,#guide-preview'),view('library','내 공략',mainPanels(['#guide-library'])),view('write','작성','#guide-editor')],triggers:[['[data-renew-guide-write]','write']]},
  '/upgrade':{groups:[view('upgrade','강화',()=>[q('#up-quick'),q('#up-next'),...mainPanels(['#up-gold-title','#up-stats-title'])()]),view('plan','계획',mainPanels(['#up-gold-title','#up-plan-title'])),view('costs','비용 기록',mainPanels(['#up-stats-title','#up-cost-title']))]},
@@ -100,7 +100,7 @@ function extra(active,initial){
 let last='';
 let empty=null;
 function emptyView(active,groups){
- const jump={ '/stages':['conditions','조건을 정하고 분석하면 여기에 결과가 표시됩니다.'], '/wall':['conditions','조건을 정하고 분석하면 여기에 결과가 표시됩니다.'], '/growth':['conditions','덱과 조건을 정하고 분석하면 여기에 결과가 표시됩니다.'], '/diagnosis':['conditions','덱과 조건을 정하고 분석하면 여기에 결과가 표시됩니다.'] }[route];
+ const jump={ '/stages':['conditions','아직 결과가 없어요. 조건을 고르고 실행하세요.'], '/wall':['conditions','아직 결과가 없어요. 조건을 고르고 실행하세요.'], '/growth':['conditions','아직 결과가 없어요. 덱을 확인하고 실행하세요.'], '/diagnosis':['conditions','아직 결과가 없어요. 덱을 확인하고 실행하세요.'] }[route];
  if(!jump)return;
  const nodes=groups.find(group=>group.id===active)?.show||[],absent=active!==jump[0]&&nodes.length&&!nodes.some(n=>n.childElementCount>0);
  if(!absent){if(empty)empty.hidden=true;return;}
@@ -114,8 +114,9 @@ function update(){
  if(!nav){nav=document.createElement('nav');nav.className='renew-tabs';nav.dataset.renewTabs='';nav.setAttribute('aria-label','기능 보기');const anchor=q(':scope > .hero,:scope > .journey-heading,:scope > .dashboard-heading,:scope > .up-hero,:scope > .up-head,:scope > .eq-intro,:scope > h1',root);if(anchor)anchor.after(nav);else root.prepend(nav);}
  if(!listened){listened=true;nav.addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;const group=(plan.make?plan.make():plan.groups).find(g=>g.id===b.dataset.view);if(group?.action){group.action();return;}select(b.dataset.view);});}
  const nextSig=groups.map(g=>g.id).join('/');
- if(nextSig!==signature){signature=nextSig;nav.replaceChildren(...groups.map(g=>{const b=document.createElement('button');b.type='button';b.dataset.view=g.id;b.textContent=g.label;if(g.action)b.setAttribute('aria-haspopup','dialog');return b;}));}
+ if(nextSig!==signature){signature=nextSig;nav.replaceChildren(...groups.map(g=>{const b=document.createElement('button');b.type='button';b.dataset.view=g.id;b.textContent=g.label;if(g.action)b.setAttribute('aria-haspopup','dialog');if(route==='/equipment'&&g.id==='rates')b.setAttribute('aria-label','소환 확률표');return b;}));}
  nav.style.setProperty('--renew-tab-count',groups.length);
+ if(route==='/equipment')root.classList.add('renew-equipment-ready');
  const enabled=!plan.guard||plan.guard();nav.hidden=!enabled;
  const query=state();let fallback=Object.entries(plan.query||{}).find(([k])=>query.has(k))?.[1]||plan.start||groups.find(g=>!g.action)?.id;
  const ready=plan.ready?.()??false;
