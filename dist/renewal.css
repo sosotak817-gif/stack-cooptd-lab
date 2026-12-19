@@ -1,0 +1,86 @@
+@font-face{font-family:StackLine;src:url('/assets/fonts/stack-line/LINESeedKR-Rg.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:StackLine;src:url('/assets/fonts/stack-line/LINESeedKR-Bd.woff2') format('woff2');font-weight:700;font-display:swap}
+html.lab-dark body,html.lab-dark body .lab-brand{font-family:StackLine,Pretendard,system-ui,sans-serif}
+:root{--renew-bg:#131318;--renew-panel:#1d1c23;--renew-line:#403a43;--renew-gold:#ecd0a3;--renew-muted:#c0b6c1}
+.renewal-home,.renewal-units{isolation:isolate;color:#f6f1ed}
+html.lab-dark:not([data-site-theme]) body:has(.renewal-home,.renewal-units),html.lab-dark[data-site-theme="ice-knight"] body:has(.renewal-home,.renewal-units){background:var(--renew-bg)}
+html.lab-dark .renewal-home.dashboard,html.lab-dark .renewal-units.portal{max-width:1120px;margin:0 auto;padding:24px clamp(14px,3vw,30px) 18px}
+.renew-kicker,.renew-home-tools-head>span{color:#d4b58b;font-size:10px;font-weight:700;letter-spacing:.14em}
+.renew-home-hero{padding:27px 30px;min-height:190px;border:1px solid #4a3d49;background:linear-gradient(105deg,#252129,#1e1b24 60%,#292432);border-radius:15px;display:flex;align-items:center;justify-content:space-between}
+.renew-home-hero h1,.unit-renew-heading h1{color:#fff7f1;margin:3px 0;font-size:clamp(30px,4vw,43px);line-height:1.14;letter-spacing:-.065em;font-weight:700}
+.renew-home-hero p,.renewal-units .unit-renew-heading p{color:var(--renew-muted);margin:7px 0 13px;font-size:13px}
+html.lab-dark body .renew-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--renew-gold)!important;color:#251a11!important;border:1px solid #f2dcb6!important;border-radius:9px;padding:8px 14px;font-weight:700;text-decoration:none}
+html.lab-dark body .renew-primary:hover{background:#f8e0ba!important}
+.renew-orbit{display:grid;place-items:center;width:116px;height:116px;flex:none;margin:0 8%;border-radius:50%;border:1px solid #897a8b62;box-shadow:0 0 0 11px #7f668522}
+.renew-orbit .tool-game-gem{width:76px;height:76px}
+.renew-home-tools-head,.renew-home-actions{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:14px}
+.renew-home-tools-head h2{margin:0;font-size:18px}
+html.lab-dark .renewal-home .dashboard-tools{grid-template-columns:repeat(4,minmax(0,1fr));margin:7px 0 0;gap:8px}
+html.lab-dark .renewal-home .dashboard-tools .tool-tile{min-width:0;gap:8px;min-height:70px;padding:9px 10px;border-radius:10px;box-shadow:none;background:var(--renew-panel);border:1px solid var(--renew-line);display:flex;align-items:center;color:#f1e9f2}
+html.lab-dark .renewal-home .dashboard-tools .tool-tile:hover{border-color:#ac936e}
+.renewal-home .dashboard-tools .tool-tile strong{font-size:clamp(10px,1.35vw,15px);line-height:1.2;text-align:center;letter-spacing:-.035em}
+.renewal-home .dashboard-tools .tool-game-gem,.renewal-home .home-alkongi-face{width:38px;height:38px;flex:0 0 38px;object-fit:contain}
+.renewal-home .home-alkongi-face{border-radius:8px;border:1px solid #7a5e6e}
+.renew-home-actions{padding-top:8px;border-top:1px solid var(--renew-line);justify-content:flex-start}
+.renew-home-actions>button{margin-right:auto}
+.renew-home-actions> a{color:#eee1d9;text-decoration:none}
+.renew-home-more{margin-top:14px;color:var(--renew-muted)}
+.renew-home-more>summary{cursor:pointer;padding:5px 0}
+html.lab-dark .renew-sheet{background:#211d28;color:#f5edf1;border:1px solid #58505e;border-radius:15px;width:min(530px,calc(100% - 24px));max-height:85dvh;overflow:auto;padding:16px}
+.renew-sheet::backdrop{background:#100c1bcc}
+.renew-sheet form[method="dialog"]{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.renew-sheet h2,.renew-sheet h3{margin:0}
+.renew-sheet nav section{margin-top:11px}
+.renew-sheet nav section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+.renew-sheet a{border:1px solid #50455a;border-radius:7px;padding:7px;color:#eee4f0;text-decoration:none}
+.unit-renew-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.unit-renew-heading .unit-picture-trigger{position:relative;width:63px;height:63px;flex:0 0 63px;padding:4px;border:1px solid #937e68;border-radius:13px;background:#312735}
+.unit-picture-trigger img{height:100%;width:100%;object-fit:contain}
+.unit-picture-trigger span{position:absolute;right:3px;bottom:3px;padding:0 4px;border-radius:4px;background:#15121c;color:var(--renew-gold)}
+.renew-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:0;z-index:3;margin-bottom:11px;background:var(--renew-bg)}
+.renew-tabs[hidden],.renewal-units [data-renew-view][hidden]{display:none!important}
+html.lab-dark .renew-tabs button{background:none;border:0;border-bottom:1px solid var(--renew-line);border-radius:0;min-height:41px;color:var(--renew-muted);white-space:nowrap;padding:3px}
+html.lab-dark .renew-tabs button[aria-current=true]{color:var(--renew-gold);border-bottom:2px solid var(--renew-gold);font-weight:700}
+html.lab-dark body .renewal-units [data-renew-view]{margin-top:0}
+html.lab-dark body .renewal-units .unit-combo:not(.best),html.lab-dark body .renewal-units [data-renew-view]{background:var(--renew-panel)!important;border-color:var(--renew-line)}
+.renew-slot-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+html.lab-dark body .renew-slot-button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:40px;padding:3px 2px;white-space:nowrap;letter-spacing:-.05em;border:1px solid #4d434f!important;border-radius:7px;background:#201b26!important;color:#fbf2f4!important;font-size:clamp(9px,2.3vw,12px);min-width:0}
+html.lab-dark body .renew-slot-button.changed{border-color:#bb9563!important;background:#382a20!important}
+.renew-game-gem{position:relative;width:23px;height:23px;flex:0 0 23px;display:inline-block}
+.renew-game-gem img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.renew-game-gem img:nth-child(2){inset:15%;width:70%;height:70%}
+.renew-gem-settings{margin:5px 0}
+.renew-gem-settings>summary{font-size:12px;cursor:pointer;color:var(--renew-muted)}
+.unit-picker-sheet input{width:100%;margin:3px 0 9px}
+.unit-picker-sheet .unit-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.unit-picker-sheet .unit-roster button{min-height:63px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;font-size:11px}
+.unit-picker-sheet .unit-roster button[aria-pressed=true]{border-color:#e4be87!important}
+.unit-picker-sheet .unit-roster>button>img{width:42px;height:42px;object-fit:contain}
+.lab-embedded .renewal-units .unit-renew-heading{display:flex!important}
+@media(max-width:760px){
+html.lab-dark .renewal-home.dashboard,html.lab-dark .renewal-units.portal{padding-top:9px}
+.renew-home-hero{padding:15px 12px;min-height:147px}
+.renew-home-hero h1,.unit-renew-heading h1{font-size:clamp(27px,8vw,35px)}
+.renew-orbit{width:61px;height:61px;margin:0 3%;box-shadow:0 0 0 6px #7f668522}
+.renew-orbit .tool-game-gem{width:44px;height:44px}
+.renew-home-tools-head{margin-top:9px}
+html.lab-dark .renewal-home .dashboard-tools{gap:5px}
+html.lab-dark .renewal-home .dashboard-tools .tool-tile{min-height:62px;flex-direction:column;justify-content:center;text-align:center;padding:5px 1px;gap:3px}
+html.lab-dark .renewal-home .dashboard-tools .tool-tile>div{flex:none;max-width:100%}
+.renewal-home .dashboard-tools .tool-tile strong{font-size:clamp(9px,2.72vw,13px)}
+.renewal-home .dashboard-tools .tool-game-gem,.renewal-home .home-alkongi-face{width:31px;height:31px;flex-basis:31px}
+.renew-tabs{top:51px}
+html.lab-dark .renew-sheet{margin:auto auto 0;width:100%;border-radius:16px 16px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+}
+html.lab-dark[data-site-theme="ice-knight"] body .renewal-home .dashboard-tools .tool-tile{background:var(--renew-panel)!important;border-color:var(--renew-line)!important}
+html.lab-dark[data-site-theme="ice-knight"] body .renewal-units .renew-tabs button{background:transparent!important;border:0!important;border-bottom:1px solid var(--renew-line)!important}
+html.lab-dark[data-site-theme="ice-knight"] body .renewal-units .renew-tabs button[aria-current=true]{border-bottom:2px solid var(--renew-gold)!important;color:var(--renew-gold)!important}
+.renew-combo-more>summary,.renew-unit-help>summary{font-size:12px;color:var(--renew-muted);cursor:pointer}
+@media(max-width:600px){
+ html:not(.lab-embedded) .renewal-units .unit-comparison-scroll{overflow:visible}
+ html:not(.lab-embedded) .renewal-units .unit-comparisons{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-auto-columns:auto;gap:7px;min-width:0;width:100%}
+ html:not(.lab-embedded) .renewal-units .unit-combo{width:100%;min-width:0;padding:8px 10px}
+ html:not(.lab-embedded) .renewal-units .unit-swipe-hint{display:none!important}
+ html:not(.lab-embedded) .renewal-units .unit-combo>h3{font-size:15px;margin:0}
+ html:not(.lab-embedded) .renewal-units .unit-combo>.combo-dps{font-size:21px;margin:0}
+}
