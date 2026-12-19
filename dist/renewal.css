@@ -144,3 +144,37 @@ html.lab-dark .renew-resume>a:hover,html.lab-dark .renew-resume>a:focus-visible{
 .renew-home-hero p{margin:5px 0 8px}
 html.lab-dark .renewal-home .dashboard-tools .tool-tile{min-height:58px}
 }
+html.lab-dark .renewal-home .renew-daily{display:grid;grid-template-columns:minmax(115px,.75fr) minmax(0,1.65fr);gap:8px;margin:12px 0 0;align-items:stretch}
+html.lab-dark .renewal-home :is(.renew-fortune,.renew-visitor){min-width:0;border:1px solid #554451;border-radius:10px;background:#201b25f4;box-shadow:none;color:#f6eaf1;padding:9px}
+html.lab-dark .renewal-home .renew-fortune{display:flex;position:relative;gap:9px;align-items:center;justify-content:center;text-decoration:none}
+html.lab-dark .renewal-home .renew-fortune:hover{border-color:#d6b27b}
+.renew-fortune .tool-game-gem{width:44px;height:44px;flex:0 0 44px}
+.renew-fortune-copy{display:grid;gap:2px;line-height:1.25}
+.renew-fortune-copy>strong{font-size:15px;white-space:nowrap}
+.renew-fortune-copy>span{font-size:10px;color:#ccc0d1}
+.renew-fortune-arrow{color:#edc58d}
+html.lab-dark .renewal-home .renew-visitor{min-height:0}
+html.lab-dark .renewal-home .renew-visitor header{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px;align-items:center;margin:0}
+html.lab-dark .renewal-home .renew-visitor h2{font-size:14px;line-height:1.2;margin:0}
+html.lab-dark .renewal-home .renew-visitor header button{font-size:10px;white-space:nowrap;padding:3px 5px;min-height:23px}
+html.lab-dark .renewal-home .dashboard-visitors{min-height:0}
+html.lab-dark .renewal-home .dashboard-visitors svg{width:100%;height:auto;max-height:100px;overflow:visible}
+html.lab-dark .renewal-home .visitor-line{stroke:#efc992}
+html.lab-dark .renewal-home .visitor-dot,html.lab-dark .renewal-home .visitor-value{fill:#efc992}
+html.lab-dark .renewal-home .visitor-dot{stroke:#edc995}
+html.lab-dark .renewal-home .visitor-grid{stroke:#5d4e59}
+html.lab-dark .renewal-home .visitor-axis{font-size:12px;fill:#d5c7da}
+html.lab-dark .renewal-home .visitor-value{font-size:12px}
+html.lab-dark .renewal-home .renew-visitor>small{font-size:9px;color:#bbafc0}
+@media(max-width:600px){
+ html.lab-dark .renewal-home .renew-daily{grid-template-columns:minmax(92px,.67fr) minmax(0,1.7fr);gap:5px;margin-top:8px}
+ html.lab-dark .renewal-home :is(.renew-fortune,.renew-visitor){padding:5px}
+ html.lab-dark .renewal-home .renew-fortune{flex-direction:column;text-align:center;gap:2px}
+ .renew-fortune .tool-game-gem{width:31px;height:31px;flex-basis:31px}
+ .renew-fortune-copy>strong{font-size:12px}
+ .renew-fortune-copy>span{font-size:9px;line-height:1.15}
+ .renew-fortune-arrow{position:absolute;right:4px;top:3px;font-size:11px}
+ html.lab-dark .renewal-home .renew-visitor h2{font-size:11px}
+ html.lab-dark .renewal-home .renew-visitor>small{font-size:8px}
+ html.lab-dark .renewal-home .renew-visitor header button{padding:2px 3px;min-height:22px}
+}

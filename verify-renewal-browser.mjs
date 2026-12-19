@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const repo=process.cwd(),mime={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',png:'image/png',webp:'image/webp',woff2:'font/woff2'};
-const server=createServer(async(q,s)=>{let path=new URL(q.url,'http://localhost').pathname;if(path.startsWith('/api/')){s.writeHead(503,{'Content-Type':'application/json'}).end('{}');return}if(path.endsWith('/'))path+='index.html';try{const b=await readFile(repo+'/dist'+path);s.writeHead(200,{'Content-Type':mime[path.split('.').pop()]||'application/octet-stream'}).end(b)}catch{s.writeHead(404).end()}});
+const server=createServer(async(q,s)=>{let path=new URL(q.url,'http://localhost').pathname;if(path==='/api/visitors'&&q.method==='GET'){s.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({days:Array.from({length:7},(_,i)=>({date:'2026-12-'+(14+i),visitors:41+i*3}))}));return}if(path.startsWith('/api/')){s.writeHead(503,{'Content-Type':'application/json'}).end('{}');return}if(path.endsWith('/'))path+='index.html';try{const b=await readFile(repo+'/dist'+path);s.writeHead(200,{'Content-Type':mime[path.split('.').pop()]||'application/octet-stream'}).end(b)}catch{s.writeHead(404).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;const b=await chromium.launch({...(process.env.UPGRADE_CHROMIUM?{executablePath:process.env.UPGRADE_CHROMIUM}:{}),args:['--no-sandbox']});
 try{for(const width of [320,390,1366]){
  const p=await b.newPage({viewport:{width,height:width===320?600:780},serviceWorkers:'block'});p.setDefaultTimeout(12000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -15,7 +15,14 @@ try{for(const width of [320,390,1366]){
  const box=await p.getByRole('button',{name:'전체 기능',exact:true}).boundingBox();assert(box.y+box.height<=(width===320?600:780));
  const resume=p.locator('#renew-recent-link');
  assert.equal(await resume.getAttribute('href'),'/research/?start=example');
- const card=await resume.boundingBox();assert(card.y+card.height<=(width===320?540:width<760?720:780),'resume card height '+width+': '+(card.y+card.height));
+ assert(await resume.isVisible());
+ const fortune=p.getByRole('link',{name:/오늘의 운세 운세 페이지에서 확인/});
+ assert.equal(await fortune.getAttribute('href'),'/fortune/');
+ const panel=p.getByRole('heading',{name:'최근 7일 방문자',exact:true});
+ await panel.waitFor();const daily=await panel.boundingBox();assert(daily.y<(width===320?540:width<760?720:780),'daily modules start on the first viewport');
+ const chart=p.getByRole('img',{name:'최근 1주일 일별 방문자',exact:true});await chart.waitFor();assert.equal(await chart.locator('circle').count(),7);
+ assert.match(await chart.locator('desc').textContent(),/2026-12-20 59명/);
+
  assert.match(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage),/deepsea-full/);
  await p.getByRole('button',{name:'전체 기능',exact:true}).click();await p.locator('#renew-all-tools[open]').waitFor();await p.keyboard.press('Escape');
 
@@ -51,6 +58,8 @@ try{for(const width of [320,390,1366]){
   assert.equal(await p.evaluate(()=>localStorage.getItem('coop-lab-board-v2')),seed);
   await p.goto(base+'/research/?start=example');
   await p.getByRole('dialog',{name:'예제 덱으로 분석 체험'}).waitFor();
+  await p.goto(base+'/fortune/');assert(await p.locator('#fortune-form').isVisible());assert(!(await p.locator('#fortune-result').isVisible()));
+  await p.locator('#fortune-birth').fill('1990-01-02');await p.locator('#fortune-submit').click();await p.locator('#fortune-result:visible').waitFor();
  }
  await p.close();console.log(width,'OK');
 }}finally{await b.close();await new Promise(r=>server.close(r))}
