@@ -84,3 +84,21 @@ html.lab-dark[data-site-theme="ice-knight"] body .renewal-units .renew-tabs butt
  html:not(.lab-embedded) .renewal-units .unit-combo>h3{font-size:15px;margin:0}
  html:not(.lab-embedded) .renewal-units .unit-combo>.combo-dps{font-size:21px;margin:0}
 }
+.renew-tabs{grid-template-columns:repeat(var(--renew-tab-count,4),minmax(0,1fr))}
+[data-renew-hidden]{display:none!important}
+#stage-results[data-renew-report=results] :is(.stage-compare,.stage-pairing-section),#stage-results[data-renew-report=rounds] :is(.stage-compare,.stage-pairing-section,.stage-summary-grid),#stage-results[data-renew-report=decks] :is(.stage-summary-grid,.stage-phase-grid){display:none}
+#achievement-list[data-renew-achievements=active] [data-renew-complete=true],#achievement-list[data-renew-achievements=complete] [data-renew-complete=false]{display:none}
+#journey-results[data-renew-journey=candidates] #journey-baseline,#journey-results[data-renew-journey=failure] #journey-baseline{display:none}
+.renew-stage-thumb{width:34px;height:26px;object-fit:cover;border-radius:4px;margin-right:4px;vertical-align:middle}
+.renew-wall-preview .renew-wall-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:470px;padding:6px;border-radius:10px;background:#292630 url('/assets/maps/wall.webp') center/cover no-repeat;margin:9px 0}
+.renew-wall-grid span{aspect-ratio:1;display:grid;place-items:center;background:#13121abd;border:1px solid #665d6a;border-radius:5px}
+.renew-wall-grid span.changed{border:2px solid var(--renew-gold)}
+.renew-wall-grid img{width:84%;height:84%;object-fit:contain}
+.renew-wall-preview button[aria-pressed=true]{color:var(--renew-gold);border-color:var(--renew-gold)}
+.renew-report-boss{object-fit:contain;width:35px;height:35px;margin-left:auto}
+#journey-results[data-renew-journey=failure] #journey-baseline{display:block}
+#journey-results[data-renew-journey=results] [data-renew-candidates] .journey-table-wrap{display:none}
+.renew-empty{padding:14px;margin-block:8px;color:var(--renew-muted)}
+.renew-empty>p{margin:0 0 7px}
+html:not(.lab-dark) .renew-tabs>button{border:0;border-radius:0;border-bottom:1px solid var(--renew-line);background:transparent;color:#d8cbd8;padding:8px 3px}
+html:not(.lab-dark) .renew-tabs>button[aria-current=true]{border-color:var(--renew-gold);color:var(--renew-gold)}

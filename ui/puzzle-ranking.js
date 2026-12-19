@@ -7,7 +7,24 @@
   const valid = new Set(CoopGeometry.tilesOf('you').map(({ row, col }) => row * 7 + col));
   let currentWeek = rules.weekAt(), shownWeek = currentWeek;
   let requestId = 0;
-  let replay, step;
+  let replay, step, personalAccount;
+  function personal() {
+    const list=$('renew-puzzle-mine-list'),note=$('renew-puzzle-mine-note');
+    if(!list||!note)return;
+    list.replaceChildren();const week=rules.startDate(shownWeek);
+    for(let day=shownWeek*7;day<shownWeek*7+7;day++)for(const weekly of [false,true]){
+      const base=rules.personalKey(day)+(weekly?':weekly':'');
+      let entry;
+      try{const key=personalAccount?base+':account:'+personalAccount.id:base;entry=JSON.parse(localStorage.getItem(key)||'null');}catch{}
+      if(!entry||!Number.isFinite(entry.score))continue;
+      const item=document.createElement('li'),date=new Date(Date.parse(week)+(day%7)*86400000).toISOString().slice(0,10);
+      item.textContent=date+' · '+(weekly?'주간 도전':'오늘의 퍼즐')+' · '+percent.format(entry.score/100);
+      list.append(item);
+    }
+    note.textContent=week+' 주간 · 이 브라우저의 제출 기록'+(list.children.length?'':'이 없습니다.');
+  }
+  fetch('/api/auth/me',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{personalAccount=data?.user;personal();}).catch(()=>{});
+  personal();
 
   function renderReplay() {
     let cells = replay.cells;
@@ -62,6 +79,7 @@
   }
 
   function compare(row) {
+    window.dispatchEvent(new Event('stack-lab:view-puzzle-compare'));
     $('replay').hidden = true;
     $('comparison').hidden = false;
     let own;
@@ -136,6 +154,7 @@
         $('ranking-week').textContent = rules.startDate(shownWeek) + ' 주간 · TOP 50';
         $('next').disabled = shownWeek >= currentWeek;
         $('previous').disabled = shownWeek <= 0;
+        personal();
       }
     }
   }

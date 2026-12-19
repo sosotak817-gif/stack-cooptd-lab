@@ -15,7 +15,7 @@
    '로그인하면 내 진행률을 확인할 수 있습니다.';
   for(const badge of badges){
    const card=document.createElement('article');
-   card.className='dashboard-panel achievement-card';
+   card.className='dashboard-panel achievement-card';card.dataset.renewComplete=String(personal&&!!badge.complete);
    const title=document.createElement('h2');
    title.append(badge.title,window.StackLabBadge.icon(badge.code,badge.title));
    const criterion=document.createElement('p');

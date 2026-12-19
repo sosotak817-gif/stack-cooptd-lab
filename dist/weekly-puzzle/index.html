@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ko">
-<head><script src="/site-themes.js?v=653f7f65d1461ed7"></script>
+<head><script src="/site-themes.js?v=8f6363b30cc426be"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 배치 퍼즐 · 스택 연구소</title>
-<link rel="icon" href="/logo.svg?v=ec49d41ce23eb026">
-<link rel="stylesheet" href="/board.css?v=ec49d41ce23eb026">
-<link rel="stylesheet" href="/design-system.css?v=ec49d41ce23eb026">
-<script src="/feature-access.js?v=ec49d41ce23eb026" defer></script><script src="/design-shell.js?v=ec49d41ce23eb026" defer></script>
+<link rel="icon" href="/logo.svg?v=9f476b230d93de13">
+<link rel="stylesheet" href="/board.css?v=9f476b230d93de13">
+<link rel="stylesheet" href="/design-system.css?v=9f476b230d93de13">
+<script src="/feature-access.js?v=9f476b230d93de13" defer></script><script src="/design-shell.js?v=9f476b230d93de13" defer></script>
 <style>
  .puzzle-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .puzzle-page .dashboard-heading { display: block; }
@@ -21,12 +21,12 @@
 #grid small { display: block; font-size: .68rem; }
 .controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 </style>
-<script src="/engine.js?v=ec49d41ce23eb026" defer></script>
-<script src="/board-presets.js?v=ec49d41ce23eb026" defer></script>
-<script src="/shared-calculation-version.js?v=ec49d41ce23eb026" defer></script>
-<script src="/weekly-rules.js?v=ec49d41ce23eb026" defer></script>
-<script src="/weekly-page.js?v=ec49d41ce23eb026" defer></script>
-<script src="/archive-discovery.js?v=ec49d41ce23eb026" defer></script><link rel="stylesheet" href="/site-themes.css?v=653f7f65d1461ed7"><link rel="stylesheet" href="/renewal.css?v=653f7f65d1461ed7"><script src="/renewal.js?v=653f7f65d1461ed7" defer></script></head>
+<script src="/engine.js?v=9f476b230d93de13" defer></script>
+<script src="/board-presets.js?v=9f476b230d93de13" defer></script>
+<script src="/shared-calculation-version.js?v=9f476b230d93de13" defer></script>
+<script src="/weekly-rules.js?v=9f476b230d93de13" defer></script>
+<script src="/weekly-page.js?v=9f476b230d93de13" defer></script>
+<script src="/archive-discovery.js?v=9f476b230d93de13" defer></script><link rel="stylesheet" href="/site-themes.css?v=8f6363b30cc426be"><link rel="stylesheet" href="/renewal.css?v=8f6363b30cc426be"><script src="/renewal.js?v=8f6363b30cc426be" defer></script></head>
 <body>
 <main class="dashboard puzzle-page">
 <header class="dashboard-heading">
@@ -35,7 +35,7 @@
 <p id="challenge"></p>
 <p>같은 덱으로 최대 세 수 안에 최종 보스 상대 DPS를 높여 보세요. 유닛을 고른 뒤 빈 칸이나 다른 유닛을 누르면 한 수를 사용합니다. 장판은 제자리에 남습니다.</p>
 </header>
-<div class="puzzle-layout">
+<section class="dashboard-panel" data-renew-view="today"><h2>오늘의 문제</h2><p>같은 덱에서 최대 세 수로 최종 보스 상대 DPS를 높여 보세요. 게임 내 위치는 그대로이며 배치 변경은 이 퍼즐에만 적용돼요.</p><button type="button" data-renew-target="mine">내 배치 열기</button></section><div class="puzzle-layout">
 <section class="dashboard-panel" aria-labelledby="puzzle-board-title">
 <header><h2 id="puzzle-board-title">오늘의 배치</h2></header>
 <div class="controls"><strong id="moves"></strong><button id="undo" type="button">한 수 되돌리기</button><button id="reset" type="button">처음부터</button></div>
@@ -45,14 +45,14 @@
 <section class="dashboard-panel" id="registration" aria-labelledby="puzzle-ranking-title">
 <header><h2 id="puzzle-ranking-title">주간 기록 등록</h2></header>
 <form id="register" class="controls">
-<p><a href="/weekly-puzzle/?challenge=weekly?v=ec49d41ce23eb026">주간 덱 챌린지</a> · <a href="/weekly-puzzle/?v=ec49d41ce23eb026">오늘의 퍼즐</a> · <a href="/account/?v=ec49d41ce23eb026">내 계정</a></p>
+<p><a href="/weekly-puzzle/?challenge=weekly?v=9f476b230d93de13">주간 덱 챌린지</a> · <a href="/weekly-puzzle/?v=9f476b230d93de13">오늘의 퍼즐</a> · <a href="/account/?v=9f476b230d93de13">내 계정</a></p>
 <p id="puzzle-account-status"></p>
 <label>공개 닉네임 <input id="nickname" maxlength="40" autocomplete="nickname" required></label>
 <button id="submit" disabled>현재 배치 등록</button>
 </form>
 <p id="submission-status" role="status"></p>
 <p>닉네임과 주간 최고 기록의 배치 및 이동 순서가 공개됩니다. 서로 다른 날의 문제는 시작 배치 대비 DPS 향상률로 비교합니다. 향상률이 같으면 수가 적은 기록, 그다음 먼저 달성한 기록이 앞섭니다. 점수는 브라우저에서 계산하는 미검증 기록입니다.</p>
-<a id="view-rankings" class="mint-button" href="/rankings/?v=ec49d41ce23eb026">주간 랭킹과 다른 배치 보기 ↗</a>
+<a id="view-rankings" class="mint-button" href="/rankings/?v=9f476b230d93de13">주간 랭킹과 다른 배치 보기 ↗</a>
 </section>
 </div>
 <button type="button" class="archive-marker" id="archive-marker" data-spot="puzzle" aria-label="작은 불씨">✦</button><p id="archive-discovery-status" role="status"></p></main>

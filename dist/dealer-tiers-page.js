@@ -106,6 +106,9 @@ function finalEditor(result,host){
 }
 function sync(){
  const host=$('#worldcup-arena');host.replaceChildren();
+ const summary=$('#renew-vote-personal'),placements=$('#renew-vote-placements');
+ if(summary&&placements){placements.replaceChildren();summary.textContent=mine?'등록한 투표가 있습니다.':'등록한 개인 투표가 없습니다.';if(mine?.format===Worldcup.FORMAT){try{const saved=Worldcup.replay(mine,mine.seed.filter(s=>s!==null)),details=el('details');summary.textContent='등록한 1위 · '+name(saved.champion);details.append(el('summary','전체 '+saved.totalCount+'위 결과 보기'));showPlacements(saved,details);placements.append(details);}catch{summary.textContent='등록한 투표의 상세 결과는 불러올 수 없습니다.';}}}
+
  const result=draft?Worldcup.replay(draft,slugs):null;
  $('#worldcup-start').disabled=busy||!votingAllowed;
  $('#worldcup-start').textContent=!votingAllowed?(loginRequired?'로그인 후 시작하기':'현재 참여 제한'):draft?'처음부터 다시 시작':'새 월드컵 시작';
