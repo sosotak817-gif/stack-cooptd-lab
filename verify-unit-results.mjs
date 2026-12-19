@@ -44,5 +44,11 @@ assert.equal((await call('GET',null,{token})).data.result.rankings[0].dps,987654
 assert.equal((await call()).data.result.rankings[0].dps,987654321,'new browsers read the refreshed DB result');
 assert.equal((await freezeCall('GET',null,null)).data.result.profile.share,freezeProfile.share,'freeze results are reusable without the original browser identity');
 assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM lab_unit_results WHERE owner='shared' AND revision=? AND cache_key=?").get(revision,key).n,1,'refresh updates the existing condition instead of appending another row');
+const rankingTen={...result,rankLimit:10,rankings:Array.from({length:10},(_,i)=>({...result.rankings[0],key:'example-'+i,dps:5000-i}))};
+const keyTen='8'.repeat(64);
+assert.equal((await call('PUT',{result:rankingTen},{token,key:keyTen})).status,200);
+assert.equal((await call('GET',null,{token,key:keyTen})).data.result.rankings.length,10);
+assert.equal((await call('PUT',{result:{...rankingTen,rankings:[...rankingTen.rankings,rankingTen.rankings[0]]}},{token,key:keyTen})).status,400);
+assert.equal((await call('PUT',{result:{...rankingTen,rankLimit:5}},{token,key:keyTen})).status,400);
 sqlite.close();
 console.log('D1 recommendation cache: real SQLite schema creation, exact numeric round-trip, cross-browser reuse and refresh, asset seeding, revision/origin/size validation and existing-table preservation passed.');

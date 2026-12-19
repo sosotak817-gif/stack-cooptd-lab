@@ -30,6 +30,15 @@ async function main() {
         }
         terminate() { this.closed = true; }
         postMessage({id,kind,sets}) {
+          if (kind === 'fixed-top' || kind === 'top') {
+            const ids = ['battle','fortune','origin'];
+            const count = kind === 'top' ? 10 : 5;
+            const rankings = Array.from({length:count},(_,i)=>({key:String(i),dps:(count-i)*1e12,gems:ids.map(id=>({id,grade:'SSS'}))}));
+            // TOP is requested lazily after setup; don’t reseed comparisons in this browser fixture.
+            if(kind==='top'&&!top.__gemShowTop)return;
+            setTimeout(()=>{if(!this.closed)this.onmessage?.({data:{id,kind,rankings,total:17,evaluated:17,rankLimit:count}})},0);
+            return;
+          }
           if (kind !== 'compare') return;
           const values = top.__gemDps;
           setTimeout(() => {
@@ -94,8 +103,48 @@ async function main() {
     assert.equal(await badges.count(),2);
     assert.equal(await cards.nth(1).locator('.combo-winner-badge').count(),0);
     assert.equal(await nav.locator('.combo-nav-item.best').count(),2);
+    // Actual add/remove controls in the embedded tool, including its stored list.
+    await page.setViewportSize({width:390,height:740});
+    for(let n=4;n<=6;n++){
+      await frame.locator('#unit-add-set').click();
+      await cards.nth(n-1).waitFor({state:'attached'});
+      assert.equal(await cards.count(),n);
+    }
+    assert.equal(await frame.locator('#unit-add-set').isDisabled(),true);
+    await compare([10,20,30,40,60,60]);
+    await cards.nth(5).getByText('공동 1위',{exact:true}).waitFor();
+    assert.equal(await badges.count(),2);
+    assert.equal(await cards.nth(4).locator('.combo-winner-badge').count(),1);
+    await page.reload();
+    await cards.nth(5).waitFor({state:'attached'});
+    assert.equal(await cards.count(),6);
+    await cards.nth(5).getByRole('button',{name:'F 조합 제거'}).click();
+    assert.equal(await cards.count(),5);
+    assert.equal(await frame.locator('#unit-add-set').isEnabled(),true);
+    await compare([10,20,30,40,60]);
+    await cards.nth(4).getByText('1위',{exact:true}).waitFor();
+    assert.equal(await badges.count(),1);
+    for(let n=5;n>1;n--){
+      await cards.nth(n-1).getByRole('button',{name:String.fromCharCode(64+n)+' 조합 제거'}).click();
+      assert.equal(await cards.count(),n-1);
+    }
+    assert.equal(await cards.first().getByRole('button',{name:'A 조합 제거'}).isDisabled(),true);
+    await compare([10]);
+    assert.equal(await badges.count(),0);
+    await frame.getByRole('button',{name:'특정 보석',exact:true}).click();
+    await frame.locator('#unit-fixed-gem-1').selectOption('battle');
+    await frame.locator('#unit-fixed-gem-2').selectOption('fortune');
+    await frame.getByRole('button',{name:'고정 조합 계산',exact:true}).click();
+    await frame.locator('#unit-fixed-results li').nth(4).waitFor();
+    assert.equal(await frame.locator('#unit-fixed-results li').count(),5);
+    assert.equal(await frame.locator('#unit-fixed-results li').first().locator('.unit-fixed-locked').count(),2);
+    await page.evaluate(()=>{window.__gemShowTop=true;});
+    await frame.getByRole('button',{name:'TOP 10',exact:true}).click();
+    await frame.locator('#unit-top-refresh').click();
+    await frame.locator('#unit-top-list li').nth(9).waitFor();
+    assert.equal(await frame.locator('#unit-top-list li').count(),10);
     assert.deepEqual(errors,[]);
-    console.log('Gem comparison: actual run button, desktop/mobile winner, ties, and winner replacement OK');
+    console.log('Gem comparison: actual run button, desktop/mobile winner, ties, six concurrent loadouts, removal, persistence, and winner replacement OK');
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

@@ -41,7 +41,7 @@ const board=base=>[
  ...(base?[view('presets','프리셋','.preset-panel')]:[])
 ];
 const plan={
- '/units':{groups:[view('compare','비교',dataView('compare')),view('top','TOP 5',dataView('top')),view('conditions','조건',dataView('conditions')),view('guide','도감',dataView('guide'))]},
+ '/units':{groups:[view('compare','비교',dataView('compare')),view('top','TOP 10',dataView('top')),view('fixed','특정 보석',dataView('fixed')),view('conditions','조건',dataView('conditions')),view('guide','도감',dataView('guide'))]},
  '/lab':{make:()=>mobile.matches?[view('field','전장','.studio,.metrics,.mobile-launcher'),zone('settings','덱 설정',()=>[],()=>window.StackLabPanels?.open('mobile-account-dialog')),zone('dps','DPS',()=>[],()=>window.StackLabPanels?.open('mobile-result-dialog')),zone('presets','프리셋',()=>[],()=>window.StackLabPanels?.open('mobile-preset-dialog'))]:board(true)},
  '/giant':{make:()=>mobile.matches?[view('phases','페이즈 결과','.giant-panel'),view('field','전장','.studio,.metrics,.mobile-launcher'),zone('settings','덱 설정',()=>[],()=>window.StackLabPanels?.open('mobile-account-dialog')),zone('dps','상세 DPS',()=>[],()=>window.StackLabPanels?.open('mobile-result-dialog'))]:board(false),start:'phases'},
  '/stages':{groups:[view('results','진행 결과','#stage-results'),view('rounds','라운드별','#stage-results'),view('decks','덱 비교','#stage-results'),view('conditions','조건',()=>[section('#start-stages'), ...child('main > .panel:last-child',document)])],start:'conditions',react:'#stage-results',ready:()=>!!q('.stage-report'),switchTo:'results',triggers:[['#stage-damage-links','rounds']]},
@@ -83,6 +83,7 @@ function matchesTierView(active){
  if(button&&!button.hidden&&button.getAttribute('aria-pressed')!=='true')button.click();
 }
 function extra(active,initial){
+ if(route==='/units'&&active==='top'&&initial)window.dispatchEvent(new Event('stack-lab:view-gem-top'));
  if(route==='/stages'){
   q('#stage-results')?.setAttribute('data-renew-report',active);
   const report=q('.stage-report:not([hidden])'),tab=active==='rounds'?'rounds':'overview';
