@@ -44,12 +44,12 @@ const plan={
  '/units':{groups:[view('compare','비교',dataView('compare')),view('top','TOP 10',dataView('top')),view('fixed','특정 보석',dataView('fixed')),view('conditions','조건',dataView('conditions')),view('guide','도감',dataView('guide'))]},
  '/lab':{make:()=>mobile.matches?[view('field','전장','.studio,.metrics,.mobile-launcher'),zone('settings','덱 설정',()=>[],()=>window.StackLabPanels?.open('mobile-account-dialog')),zone('dps','DPS',()=>[],()=>window.StackLabPanels?.open('mobile-result-dialog')),zone('presets','프리셋',()=>[],()=>window.StackLabPanels?.open('mobile-preset-dialog'))]:board(true)},
  '/giant':{make:()=>mobile.matches?[view('phases','페이즈 결과','.giant-panel'),view('field','전장','.studio,.metrics,.mobile-launcher'),zone('settings','덱 설정',()=>[],()=>window.StackLabPanels?.open('mobile-account-dialog')),zone('dps','상세 DPS',()=>[],()=>window.StackLabPanels?.open('mobile-result-dialog'))]:board(false),start:'phases'},
- '/stages':{groups:[view('results','진행 결과','#stage-results'),view('rounds','라운드별','#stage-results'),view('decks','덱 비교','#stage-results'),view('conditions','조건',()=>[section('#start-stages'), q('#renew-stage-help'),q('#renew-stage-other')])],start:'conditions',react:'#stage-results',ready:()=>!!q('.stage-report'),switchTo:'results',triggers:[['#stage-damage-links','rounds']]},
+ '/stages':{groups:[view('results','진행 결과','#stage-results,#stage-damage-links'),view('rounds','라운드별','#stage-results,#stage-damage-links'),view('decks','덱 비교','#stage-results'),view('conditions','조건',()=>[section('#start-stages'), q('#renew-stage-help'),q('#renew-stage-other')])],start:'conditions',react:'#stage-results',ready:()=>!!q('.stage-report'),switchTo:'results'},
  '/wall':{groups:[view('results','추천','#wall-results'),view('field','배치',mainPanels(['#wall-board'])),view('conditions','조건',()=>[...mainPanels(['#wall-rules','#wall-pool'])(),q('#renew-wall-help')])],start:'conditions',react:'#wall-results',ready:()=>Boolean(q('#wall-results')?.children.length),switchTo:'results'},
  '/growth':{groups:[view('results','추천','#journey-results'),view('candidates','후보 비교','#journey-results'),view('conditions','조건',()=>[section('#journey-start'),...js('#saved-description,.journey-help,.growth-basis')().map(n=>n.id==='saved-description'?n.closest('section'):n)])],start:'conditions',react:'#journey-results',ready:()=>Boolean(q('#journey-baseline')),switchTo:'results'},
  '/diagnosis':{groups:[view('results','진단','#journey-results'),view('failure','실패 구간','#journey-results'),view('conditions','조건',()=>[section('#journey-start'),...js('#saved-description,.journey-help,.growth-basis')().map(n=>n.id==='saved-description'?n.closest('section'):n)])],start:'conditions',react:'#journey-results',ready:()=>Boolean(q('#journey-baseline')),switchTo:'results'},
  '/guide':{groups:[view('next','다음 할 일',dataView('next')),view('roadmap','단계별 로드맵',dataView('roadmap')),view('terms','용어',dataView('terms'))]},
- '/decks':{groups:[view('board','공략 목록','#community-board,#guide-preview'),view('library','내 공략',mainPanels(['#guide-library'])),view('write','작성','#guide-editor')],triggers:[['[data-renew-guide-write]','write']]},
+ '/decks':{groups:[view('board','공략 목록','#community-board,#guide-preview'),view('library','내 공략','#guide-library,#guide-preview'),view('write','작성','#guide-editor,#guide-preview')],triggers:[['[data-renew-guide-write]','write']]},
  '/upgrade':{groups:[view('upgrade','강화',()=>[q('#up-quick'),q('#up-next'),...mainPanels(['#up-gold-title','#up-stats-title'])()]),view('plan','계획',mainPanels(['#up-gold-title','#up-plan-title'])),view('costs','비용 기록',mainPanels(['#up-stats-title','#up-cost-title']))]},
  '/equipment':{groups:[view('recommend','추천','#eq-results,.eq-inputs'),view('equipment','장비','.eq-inputs'),click('rates','확률','[data-eq-dialog="eq-rates"]')],start:'recommend'},
  '/alkongi-stage':{groups:[view('results','판정','.as-result'),view('monsters','몬스터','.as-enemies,.as-result'),click('assumptions','전투 가정','#as-open')],start:'monsters'},
@@ -87,14 +87,15 @@ function extra(active,initial){
  if(route==='/stages'){
   q('#stage-results')?.setAttribute('data-renew-report',active);
   const report=q('.stage-report:not([hidden])'),tab=active==='rounds'?'rounds':'overview';
+  if(!report)externalReportTab=null;
   if(report&&['results','rounds','decks'].includes(active)){
    const target=report.querySelector('[data-stage-tab="'+tab+'"]');
-   if(target&&(initial||externalReportTab!==report)){externalReportTab=report;target.click();}
+   if(target&&(initial||!externalReportTab)){externalReportTab=report;target.click();}
   }
  }
  if(route==='/achievements')q('#achievement-list')?.setAttribute('data-renew-achievements',active);
  if(route==='/growth'||route==='/diagnosis')q('#journey-results')?.setAttribute('data-renew-journey',active);
- if(route==='/decks'&&active==='write'&&q('#guide-editor')?.tagName==='DETAILS')q('#guide-editor').open=true;
+ if(initial&&route==='/decks'&&active==='write'&&q('#guide-editor')?.tagName==='DETAILS')q('#guide-editor').open=true;
  if(initial)matchesTierView(active);
 }
 let last='';
@@ -136,7 +137,7 @@ function update(){
 function queue(){if(!pending){pending=true;requestAnimationFrame(update);}}
 window.addEventListener('popstate',update);mobile.addEventListener('change',update);
 if(route==='/stages'){
- root.addEventListener('click',e=>{if(e.target.closest('.stage-report-picker button'))queue();});
+ root.addEventListener('click',e=>{if(e.target.closest('.stage-report-picker button')){externalReportTab=null;queue();}});
  for(const input of all('input[name="stage-mode"]')){
   const maps={hard:'hard',hell:'hell',abyss:'abyss',deepsea:'deepsea'};
   const mode=maps[input.value],label=input.closest('label');

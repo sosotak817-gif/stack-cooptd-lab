@@ -234,3 +234,11 @@ html.lab-dark[data-site-theme]:not([data-site-theme="stack-default"]) body .rene
  html.lab-dark body .mobile-launcher button{min-height:40px;white-space:normal}
  html.lab-dark body .renew-tabs button{min-width:0;white-space:normal;text-wrap:balance;line-height:1.15;overflow-wrap:break-word}
 }
+
+html.lab-dark body .renew-equipment-mobile{display:none}
+@media(max-width:600px){
+ html.lab-dark body .renew-equipment-mobile{display:inline-flex}
+ html.lab-dark body #unit-gem-comparison .unit-compare-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+ html.lab-dark body #unit-gem-comparison .unit-compare-heading h2{margin:0 0 2px}
+ html.lab-dark body #unit-gem-comparison .unit-compare-heading>div+div{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:5px}
+}
