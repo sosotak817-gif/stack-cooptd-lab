@@ -49,6 +49,19 @@ async function main() {
     if (await cards.count() < 3) await frame.locator("#unit-add-set").evaluate(el => el.click());
     await cards.nth(2).waitFor({state:"attached"});
     assert.equal(await badges.count(),0,'no winner before results');
+    const selectGem = (slot,id) => cards.first().locator('select.gem-pick').nth(slot).evaluate((select,value)=>{
+      select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));
+    },id);
+    await selectGem(2,'');
+    await selectGem(0,'battle');
+    await selectGem(1,'awakening');
+    await selectGem(2,'legion');
+    assert.equal(await cards.first().locator('h3').innerText(),'A. 전투 각성 군단');
+    assert.equal(await cards.first().locator('h3').getAttribute('title'),'A. 전투의 보석 · 각성의 보석 · 군단의 보석');
+    assert.equal(await frame.locator('.combo-jump').first().innerText(),'A. 전투 각성 군단');
+    await selectGem(2,'glacier');
+    assert.equal(await cards.first().locator('h3').innerText(),'A. 전투 각성 빙하');
+    await selectGem(2,'legion');
     async function compare(values) {
       await page.evaluate(v => { window.__gemDps = v; }, values);
       await page.locator('#research-run').click();
@@ -71,7 +84,7 @@ async function main() {
     }
     await page.setViewportSize({width:390,height:740});
     const nav = frame.locator('#unit-comparison-nav');
-    await nav.getByRole('button',{name:'조합 B · 1위 비교 카드로 이동',includeHidden:true}).waitFor({state:'attached'});
+    assert.match(await nav.locator('.combo-jump').nth(1).getAttribute('aria-label'),/^B\. .+ · 1위 비교 카드로 이동$/);
     await cards.nth(1).locator('.combo-winner-badge').waitFor();
     assert.equal(await nav.locator('.combo-nav-item.best').count(),1);
     assert.notEqual(await nav.locator('.combo-nav-item.best').evaluate(card=>getComputedStyle(card).backgroundImage),
