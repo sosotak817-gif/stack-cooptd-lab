@@ -3,7 +3,6 @@
 html.lab-dark body,html.lab-dark body .lab-brand{font-family:StackLine,Pretendard,system-ui,sans-serif}
 :root{--renew-bg:#131318;--renew-panel:#1d1c23;--renew-line:#403a43;--renew-gold:#ecd0a3;--renew-muted:#c0b6c1}
 .renewal-home,.renewal-units{isolation:isolate;color:#f6f1ed}
-html.lab-dark:not([data-site-theme]) body:has(.renewal-home,.renewal-units),html.lab-dark[data-site-theme="ice-knight"] body:has(.renewal-home,.renewal-units){background:var(--renew-bg)}
 html.lab-dark .renewal-home.dashboard,html.lab-dark .renewal-units.portal{max-width:1120px;margin:0 auto;padding:24px clamp(14px,3vw,30px) 18px}
 .renew-kicker,.renew-home-tools-head>span{color:#d4b58b;font-size:10px;font-weight:700;letter-spacing:.14em}
 .renew-home-hero{padding:27px 30px;min-height:190px;border:1px solid #4a3d49;background:linear-gradient(105deg,#252129,#1e1b24 60%,#292432);border-radius:15px;display:flex;align-items:center;justify-content:space-between}
@@ -123,4 +122,25 @@ html:not(.lab-dark) .renew-tabs>button[aria-current=true]{border-color:var(--ren
  html.lab-dark body.equipment-page .up-wrap :is(.eq-inputs,.as-enemies) :is(input,select){min-height:31px}
  html.lab-dark body.equipment-page .up-wrap .eq-progress{line-height:1.14}
  html.lab-dark body.equipment-page .up-wrap .eq-intro{margin-bottom:2px}
+}
+/* Shared scenery only on the default palette; intentional user themes stay intact. */
+html.lab-dark[data-site-theme="ice-knight"] body,html.lab-dark:not([data-site-theme]) body{
+ background:linear-gradient(180deg,#0d0c16ed 0%,#14121edc 32%,#171320c4 62%,#14102183 100%),url('/assets/maps/deepsea-full.webp') center 61%/cover no-repeat fixed,#111116;
+}
+html.lab-dark .renew-resume{margin:11px 0 0}
+html.lab-dark .renew-resume>a{display:grid;grid-template-columns:42px minmax(0,1fr) 25px;gap:10px;align-items:center;padding:8px 10px;border:1px solid #574749;border-radius:10px;background:#211b27f5;color:#f8eee3;text-decoration:none;min-height:61px}
+html.lab-dark .renew-resume>a:hover,html.lab-dark .renew-resume>a:focus-visible{border-color:#d8b580}
+.renew-resume-image{width:42px;height:42px;border-radius:7px;background:#372a39;overflow:hidden}
+.renew-resume-image img{width:100%;height:100%;object-fit:cover}
+.renew-resume-copy{min-width:0;line-height:1.25;display:grid;gap:2px}
+.renew-resume-copy>small{color:#d9b98b;font-size:9px;font-weight:700;letter-spacing:.075em}
+.renew-resume-copy>strong{font-size:14px;letter-spacing:-.02em}
+.renew-resume-copy>span{color:#cabdc9;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.renew-resume-arrow{justify-self:center;color:#edd2a8}
+@media(max-width:360px){html.lab-dark .renew-resume{margin-top:7px}html.lab-dark .renew-resume>a{min-height:52px;padding-block:5px}}
+
+@media(max-width:360px){
+.renew-home-hero{min-height:125px;padding-block:9px}
+.renew-home-hero p{margin:5px 0 8px}
+html.lab-dark .renewal-home .dashboard-tools .tool-tile{min-height:58px}
 }

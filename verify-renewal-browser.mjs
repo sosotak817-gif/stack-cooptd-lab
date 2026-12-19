@@ -13,6 +13,10 @@ try{for(const width of [320,390,1366]){
  assert(await p.evaluate(()=>[...document.querySelectorAll('.renewal-home .tool-tile img')].every(x=>x.complete&&x.naturalWidth>0)));
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const box=await p.getByRole('button',{name:'전체 기능',exact:true}).boundingBox();assert(box.y+box.height<=(width===320?600:780));
+ const resume=p.locator('#renew-recent-link');
+ assert.equal(await resume.getAttribute('href'),'/research/?start=example');
+ const card=await resume.boundingBox();assert(card.y+card.height<=(width===320?540:width<760?720:780),'resume card height '+width+': '+(card.y+card.height));
+ assert.match(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage),/deepsea-full/);
  await p.getByRole('button',{name:'전체 기능',exact:true}).click();await p.locator('#renew-all-tools[open]').waitFor();await p.keyboard.press('Escape');
 
  await p.goto(base+'/units/');
@@ -30,5 +34,23 @@ try{for(const width of [320,390,1366]){
  await p.locator('#unit-gem-search').fill('전투');await p.getByRole('button',{name:'전투의 보석',exact:true}).click();
  await p.locator('.unit-combo h3').first().filter({hasText:/A\. 전투/}).waitFor();
 
- assert.deepEqual(errors,[]);await p.close();console.log(width,'OK');
+ assert.deepEqual(errors,[]);
+ if(width===390){
+  const id='b07ed824-d6cd-4cce-bc24-225445aae70c';
+  const seed=await p.evaluate((id)=>{
+   const sourceRaw=localStorage.getItem('coop-lab-board-v2');
+   const record={tool:'research',id,sourceRaw,signature:'ui-test',summary:'50R 첫 실패 · 3개 성장 후보',at:'2026-12-20T00:00:00+09:00',data:{context:{mode:'deepsea',goalWave:100,pressure:1,basis:'solo'},checks:[],errors:[],sourceRaw,base:{actual:12345,theory:13500,units:[]},stages:null,growth:null,diagnosis:null}};
+   localStorage.setItem('stack-lab-comparisons-v1',JSON.stringify([record]));return sourceRaw;
+  },id);
+  await p.goto(base+'/');
+  await p.getByText('최근 분석 이어하기',{exact:true}).waitFor();
+  assert.match(await resume.innerText(),/50R 첫 실패/);
+  const link=await resume.getAttribute('href');assert.equal(link,'/research/?resume='+id);
+  await p.goto(base+link);
+  await p.getByText('이 브라우저에 저장된 분석 결과 · 현재 덱은 바뀌지 않습니다.').waitFor();
+  assert.equal(await p.evaluate(()=>localStorage.getItem('coop-lab-board-v2')),seed);
+  await p.goto(base+'/research/?start=example');
+  await p.getByRole('dialog',{name:'예제 덱으로 분석 체험'}).waitFor();
+ }
+ await p.close();console.log(width,'OK');
 }}finally{await b.close();await new Promise(r=>server.close(r))}

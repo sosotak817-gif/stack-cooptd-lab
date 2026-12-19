@@ -4,6 +4,22 @@ for(const trigger of all('[data-renew-open]')){
  const dialog=document.getElementById(trigger.dataset.renewOpen);
  if(dialog?.showModal)trigger.addEventListener('click',()=>dialog.showModal());
 }
+const recentLink=q('#renew-recent-link');
+if(recentLink){
+ const routes={research:['/research/','원클릭 분석'],growth:['/growth/','성장 비교'],diagnosis:['/diagnosis/','스테이지 진단']};
+ const modes={hard:'어려움',hell:'지옥',abyss:'심연',deepsea:'심해'};
+ function showRecent(){
+  let records;try{records=JSON.parse(localStorage.getItem('stack-lab-comparisons-v1')||'[]');}catch{}
+  const record=Array.isArray(records)?records.find(x=>x&&typeof x.tool==='string'&&Object.hasOwn(routes,x.tool)&&typeof x.id==='string'&&/^[a-f0-9-]{36}$/i.test(x.id)&&x.data&&typeof x.data==='object'):null;
+  const image=q('#renew-recent-image');
+  if(!record){recentLink.setAttribute('href','/research/?start=example');q('#renew-recent-kicker').textContent='첫 분석';q('#renew-recent-title').textContent='예제 덱 체험하기';q('#renew-recent-summary').textContent='예제 덱으로 원클릭 분석을 둘러보세요.';image.src='/assets/units/clara.webp';return;}
+  const [path,title]=routes[record.tool],rawMode=record.data.context?.mode??record.input?.mode,mode=Object.hasOwn(modes,rawMode)?rawMode:null;
+  recentLink.setAttribute('href',path+'?resume='+encodeURIComponent(record.id));q('#renew-recent-kicker').textContent='최근 분석';
+  q('#renew-recent-title').textContent='최근 분석 이어하기';q('#renew-recent-summary').textContent=[title,mode?modes[mode]:'',typeof record.summary==='string'?record.summary.slice(0,70):''].filter(Boolean).join(' · ');
+  image.src='/assets/maps/'+(mode||'deepsea')+'-side.webp';
+ }
+ showRecent();window.addEventListener('storage',showRecent);window.addEventListener('pageshow',showRecent);window.addEventListener('stack-lab:workspace-visible',showRecent);
+}
 const embeddedResearch=(()=>{try{return window!==parent&&parent.location.pathname==='/research/';}catch{return true;}})();
 if(embeddedResearch)return;
 const route=location.pathname.replace(/\/index\.html$/,'/').replace(/\/$/,'')||'/',root=q('main');
