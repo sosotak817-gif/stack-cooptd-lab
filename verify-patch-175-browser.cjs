@@ -8,10 +8,10 @@ const server=http.createServer((req,res)=>{const pathname=decodeURIComponent(new
   await page.locator('[data-renew-tabs] [data-view=guide]').click();await page.getByText('해방 능력과 공격력 성장 보기',{exact:true}).click();const skills=await page.locator('#unit-liberation').innerText();assert.ok(skills.includes('4번째 미믹'));assert.ok(skills.includes('7번째 미믹'));assert.ok(skills.includes('미확인'));
   await page.getByText('4번째 소환 · 일반/찬란한 불꽃 15종',{exact:true}).click();
   assert.ok((await page.locator('#unit-liberation').innerText()).includes('방벽 붕괴'));
-  await page.getByText('7번째 선물 · 당첨 초마신 성장 조건',{exact:true}).click();await page.getByLabel('미믹 당첨 초마신').selectOption('clara');assert.ok((await page.locator('#unit-liberation').innerText()).includes('해방 개수 제한 없음'));
+  await page.getByText('7번째 선물 · 당첨 초마신 성장 조건',{exact:true}).click();await page.getByRole('button',{name:'균등 확률로 초마신 추첨'}).click();assert.notEqual(await page.getByLabel('미믹 당첨 초마신').inputValue(),'');await page.getByLabel('미믹 당첨 초마신').selectOption('clara');assert.ok((await page.locator('#unit-liberation').innerText()).includes('해방 개수 제한 없음'));
   await page.locator('[data-renew-tabs] [data-view=conditions]').click();await page.locator('#unit-altar-open').click();
   const select=page.getByLabel('미믹 선물 불꽃');assert.equal(await select.locator('optgroup').count(),2);
-  await select.selectOption('f-atkspd-r');await page.locator('#unit-altar-apply').click();
+  await page.getByRole('button',{name:'균등 확률로 선물 추첨'}).click();assert.ok((await page.locator('.mimic-gift-settings [role=status]').innerText()).includes('6.67%'));await select.selectOption('f-atkspd-r');await page.locator('#unit-altar-apply').click();
   assert.ok((await page.locator('#unit-altar-open').innerText()).includes('미믹'));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.goto(origin+'/units/?unit=asura');await page.waitForFunction(()=>document.querySelector('#unit-name')?.textContent?.includes('아수라'));

@@ -20,6 +20,12 @@ assert.equal(D.NO_LIBERATION.has('mimic'),false);assert.ok(Board.canLiberate(Boa
 assert.deepEqual(D.LIBERATION_DATA.mimic.skills.map(x=>[x.unlock,x.upgraded.at]),[[1,11],[6,16]]);
 assert.equal(D.DEMON_BY_SLUG.get('mimic').libAtkSource,'unverified');
 assert.equal(M.choices(A,1).length,15);assert.equal(M.choices(A,2).length,15);
+for(const pool of [M.choices(A,1),M.choices(A,2),M.supremeChoices(D)]){
+ assert.ok(pool.length>0);assert.ok(pool.every(x=>x.probability===1/pool.length));
+ assert.ok(Math.abs(pool.reduce((s,x)=>s+x.probability,0)-1)<1e-12);
+ for(let i=0;i<pool.length;i++)assert.equal(M.draw(pool,()=> (i+.5)/pool.length).id,pool[i].id);
+}
+assert.equal(M.chance(1/15),'6.67%');
 for (const tier of [1,2]) for (const x of M.choices(A,tier))assert.ok(A.ALTAR_PICK_BY_ID.has(x.id),x.id);
 assert.equal(M.giftSpec(21,6,'clara',D).countsTowardLimit,true);assert.equal(M.giftSpec(21,16,'clara',D).countsTowardLimit,false);assert.equal(M.giftSpec(21,1,'clara',D),null);
 const gift=M.selectGift(A,{'f-atkspd':1},'f-atkspd',25);
