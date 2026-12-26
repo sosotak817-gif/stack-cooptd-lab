@@ -1,6 +1,6 @@
 {
   "source": "https://coop-tools.vercel.app/",
-  "collectedAt": "2026-11-19T23:39:37.166Z",
+  "collectedAt": "2026-12-26T12:09:13.379Z",
   "scope": "Public browser-delivered data and JavaScript; not the private source repository or server code.",
   "BOSSES": [
     {
@@ -15714,7 +15714,7 @@
       "tower": "God",
       "canMergeGod": false,
       "atk": 25000,
-      "atkEnh": 0.06,
+      "atkEnh": 0.1,
       "spd": 1,
       "spdEnh": 0.05,
       "fixSpd": false,
@@ -15724,7 +15724,7 @@
       "critDmg": 150,
       "targets": 1,
       "ap": [
-        300,
+        500,
         3,
         2,
         1,
@@ -15741,7 +15741,7 @@
         50
       ],
       "apEnh": [
-        30,
+        50,
         0,
         0,
         0,
@@ -15752,10 +15752,10 @@
         0,
         0,
         0,
-        0.1,
-        1,
+        0.2,
         2,
-        1
+        2,
+        2
       ]
     },
     "clara": {
@@ -32572,7 +32572,7 @@
       "name": "Asura",
       "img": "asura",
       "att": 25000,
-      "lvlatt": 1500,
+      "lvlatt": 2500,
       "as": 1,
       "lvlas": 0.05,
       "range": 1,
@@ -32693,7 +32693,7 @@
       "range": 1,
       "bd": 2000,
       "lvlbd": 0,
-      "libAtkSource": "verified",
+      "libAtkSource": "unverified",
       "role": "economy",
       "rarity": "Supreme Demon God"
     },
@@ -34372,24 +34372,47 @@
       ],
       "atkInc": 100
     },
+    "mimic": {
+      "skills": [
+        {
+          "name": "Unexpected Gift",
+          "unlock": 1,
+          "desc": "The fourth summoned Mimic grants a random Altar Flame when opened, stacking with the existing flame.",
+          "upgraded": {
+            "at": 11,
+            "desc": "The fourth summoned Mimic grants a random Radiant Altar Flame when opened, stacking with the existing flame."
+          }
+        },
+        {
+          "name": "Gift Winner!",
+          "unlock": 6,
+          "desc": "The seventh summoned Mimic grants a random liberated Supreme Demon God using Mimic level and liberation. It can be dismissed and counts toward the liberation limit.",
+          "upgraded": {
+            "at": 16,
+            "desc": "The seventh summoned Mimic grants a random liberated Supreme Demon God using Mimic level and liberation. It can be dismissed and does not count toward the liberation limit."
+          }
+        }
+      ],
+      "atkInc": 0
+    },
     "asura": {
       "skills": [
         {
           "name": "My Little Asura",
           "unlock": 1,
-          "desc": "Little Asuras appear instead of Asura Parts for the next 15 Asura Part spawns. Little Asuras can be merged with Asura and are treated as having 1 of every Asura Part.",
+          "desc": "Little Asuras appear instead of Asura Parts for the next 8 Asura Part spawns. Little Asuras can be merged with Asura and are treated as having 2 of every Asura Part.",
           "upgraded": {
             "at": 11,
-            "desc": "Little Asuras appear instead of Asura Parts for the next 10 Asura Part spawns. Little Asuras can be merged with Asura and are treated as having 3 of every Asura Part."
+            "desc": "Little Asuras appear instead of Asura Parts for the next 8 Asura Part spawns. Little Asuras can be merged with Asura and are treated as having 5 of every Asura Part."
           }
         },
         {
           "name": "Seal Released",
           "unlock": 6,
-          "desc": "Hit Count increases by 1 for every 30 Parts merged into Asura. (Max 4)",
+          "desc": "Hit Count increases by 1 for every 30 Parts merged into Asura. (Max 5)",
           "upgraded": {
             "at": 16,
-            "desc": "Hit Count increases by 1 for every 15 Parts merged into Asura. (Max 8)"
+            "desc": "Hit Count increases by 1 for every 20 Parts merged into Asura. (Max 8)"
           }
         }
       ],
@@ -34955,7 +34978,7 @@
     "asuraBodies": 1,
     "asuraArms": 1,
     "asuraLegs": 1,
-    "asuraLittles": 10,
+    "asuraLittles": 8,
     "asuraUpgrades": 5,
     "coinSpendItAll": "finalGiants",
     "coinSpendWave": 90,

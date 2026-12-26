@@ -9,7 +9,7 @@ const modes=['normal','hard','hell','abyss','deepsea'];
 const growth=slug=>CoopDealerTools.growth(slug,D);
 const accountFor=(slug,claraMode,mode,conditions)=>CoopDealerTools.account(E,D,claraMode,mode,conditions);
 async function main(){
-  const output={version:1,sourceHash,generatedAt:new Date().toISOString(),stackBasis:'mode reference deck progression; Clara/Ivy solve during boss combat',benchmark:{coinManGoldByMode:{normal:25000000,hard:25000000,hell:1000000,abyss:4000000,deepsea:25000000},coinManBikers:{liberated:1,unliberated:8},spaceSoldierStacks:15000,asuraLittleAsuras:10,asuraPartsEach:3,asuraUpgrades:5,eggbySupport:false},modes:{}};
+  const output={version:1,sourceHash,generatedAt:new Date().toISOString(),stackBasis:'mode reference deck progression; Clara/Ivy solve during boss combat',benchmark:{coinManGoldByMode:{normal:25000000,hard:25000000,hell:1000000,abyss:4000000,deepsea:25000000},coinManBikers:{liberated:1,unliberated:8},spaceSoldierStacks:15000,asuraLittleAsuras:8,asuraPartsEach:5,asuraUpgrades:5,eggbySupport:false},modes:{}};
   for(const mode of modes){
     const target=T.finalBossOf(mode),roster=D.demonsIn('supreme'),rows=[],conditions=require('./dealer-stack-build.cjs')(mode);
     for(const unit of roster){

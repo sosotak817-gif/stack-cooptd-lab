@@ -119,3 +119,12 @@ html.lab-dark body #unit-gem-comparison .unit-comparison-nav>.combo-nav-item.bes
 #unit-gem-comparison .combo-winner-badge svg{width:13px;height:13px;fill:currentColor;flex:none}
 #unit-gem-comparison .combo-nav-item.best .combo-jump{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 5px}
 #unit-gem-comparison .combo-jump .combo-winner-badge{margin-inline-start:0}
+
+/* 1.7.5: explicit Mimic outcome stays in the existing compact altar dialog. */
+.mimic-gift-settings{display:grid;gap:.55rem;padding:.7rem;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:10px}
+.mimic-gift-settings .setting-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:.5rem}
+.mimic-gift-settings select,.mimic-gift-settings input{min-width:0;width:100%}
+.mimic-gift-settings .skin-note{margin:0;font-size:.8rem;line-height:1.45}
+#unit-liberation details>select{max-width:100%;margin:.4rem 0}
+/* Floating scroll shortcut must not cover the altar dialog's apply action. */
+#unit-altar-dialog .scroll-top-control{display:none!important}

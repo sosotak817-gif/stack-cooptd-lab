@@ -1,2 +1,2 @@
-export const revision="e68c319260a12c37167abcea600ae127d321c3e305131d4e68087d37ad3811cb";
-export const balanceVersion="2026-10-28";
+export const revision="d82473da44bbd92956b2231b7ce9c14ed6fa5e33d796f7baa825479050d6a4f1";
+export const balanceVersion="2026-12-23-1.7.5";

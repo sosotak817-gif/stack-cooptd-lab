@@ -89,3 +89,8 @@ html.lab-dark body .portal button.portal-primary:hover:not(:disabled){background
 html.lab-dark body .unit-top-panel #unit-top-status{font-size:12px;line-height:1.7}
 html.lab-dark body .unit-top-panel :is(.unit-top-gem,.unit-top-gem>span:last-child,.unit-top-gap,.unit-top-help,.unit-top-actions select){font-size:12px;line-height:1.5}
 html.lab-dark body :is(.settings-summary,.settings-launcher small,.giant-party-note,#giant-status,.toolbar label,.damage-grid span){font-size:12px;line-height:1.7}
+
+/* 1.7.5: deterministic Mimic flame input, not an RNG roll. */
+.mimic-gift-settings{display:grid;gap:.45rem;padding:.55rem;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:8px}
+.mimic-gift-settings select,.mimic-gift-settings input{min-width:0;max-width:100%}
+.mimic-gift-settings .skin-note{margin:0;font-size:.8rem;line-height:1.45}
